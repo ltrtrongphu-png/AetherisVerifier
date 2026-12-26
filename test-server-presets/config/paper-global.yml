@@ -1,0 +1,8 @@
+# ONLY FOR ISOLATED TEST SERVERS
+packet-limiter:
+  all-packets:
+    action: KICK
+    interval: 7.0
+    max-packet-rate: 2000.0
+misc:
+  max-joins-per-tick: 10

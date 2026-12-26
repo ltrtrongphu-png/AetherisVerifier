@@ -1,0 +1,15 @@
+# Nối plugin của bạn với PluginVerifier
+
+`paper-plugin.yml` của plugin:
+
+    dependencies:
+      server:
+        PluginVerifier:
+          load: BEFORE
+          required: false
+          join-classpath: true
+
+Gradle: `compileOnly(files("libs/PluginVerifier-3.0.0.jar"))`. Không đóng gói (shade) API vào JAR plugin.
+
+Sao chép `VerifierBridge.java`, và chỉ tạo nó sau khi kiểm `isPluginEnabled("PluginVerifier")`.
+Trong lớp chính, không khai báo trường hay tham số nào có kiểu thuộc `dev.trongphu.verifier.api`.

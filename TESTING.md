@@ -1,0 +1,47 @@
+# Kiểm thử thủ công (làm trên bản sao server test)
+
+## Paper 1.21.11 và Folia (làm cả hai)
+1. Sao lưu `plugins/PluginVerifier/`. Khởi động với database 1.0.0: console không lỗi, có file `v1-backup`,
+   `config.yml` có khoá mới và giá trị cũ giữ nguyên.
+2. `connect` một plugin, dùng tính năng của nó (phải chạy như cũ), `status`, `disconnect`, kết nối lại.
+3. Tắt plugin đích giữa phiên (phiên có trạng thái `target_disabled`). Tắt server khi phiên đang mở.
+4. Kill tiến trình server khi phiên đang mở, bật lại: phiên có trạng thái `interrupted`.
+5. `sessions`, `info`, `delete` (không xoá được phiên đang chạy), `reload` với một khoá config sai.
+6. `test fly-basic <player>`: boss bar, nhãn tự đóng; chết, đổi world, thoát giữa lượt thì lượt bị loại.
+7. Hai người test cùng lúc, hai AntiCheat cùng kết nối.
+8. `gui`: thử click, kéo, shift-click, phím số, phím F: không lấy được vật phẩm.
+9. `export <id> all`, mở HTML khi không có mạng; `compare` hai phiên giống nhau không được báo hồi quy.
+
+## Bot
+10. Để `server-ip` trống: lệnh bot phải bị từ chối.
+11. `npm ci` trong `plugins/PluginVerifier/bots`, `bot spawn 1`, `bot do`, `bot stop all`: không còn tiến trình
+    `node`, không còn thư mục `verifier_test_*` (Paper).
+12. `autotest <plugin mẫu cài sẵn lỗi> fuzz` phải FAIL; chạy lại cùng seed cho cùng danh sách bước.
+13. `autotest <AntiCheat> anticheat`; thử `stop-below-tps: 19.9` để thấy tự dừng.
+14. `suite run`, `record start/stop`, `bots.schedule`, `bots.on-jar-change`.
+15. Kill server khi bot đang chạy: tiến trình node tự thoát; lần bật sau world test cũ bị xoá.
+
+## Đo chi phí
+16. `/spark profiler` trước và sau `connect`.
+
+## 3.0: ma trận kiểm chứng trên server thật (chưa chạy, cần bạn làm)
+Dùng `test-server-presets/` (CHỈ server test cô lập), `bots.max-bots: 100`, cài PacketEvents.
+Làm trên Paper 1.21.11, rồi 1.21.1 và Folia.
+
+| # | Thao tác | PASS khi |
+|---|---|---|
+| A | `connect X`, `status`, `disconnect X`, `connect X`, tắt X giữa phiên | không exception; log không có "proxy chưa gỡ" |
+| B | `bot spawn 10`, rồi 50, rồi 100 (`bot stop` giữa các nấc) | không bot lỗi; TPS >= 19 khi đứng yên; dropped = 0 |
+| C | `bot packet all <từng preset>` | server không crash; packet bị từ chối có log |
+| D | `bot net default 200 20 2` rồi `bot list` | ping đo được khoảng 200 ms, không rớt |
+| E | shop mẫu CỐ Ý không đồng bộ, `bot spawn 10 economy` | báo FAIL; bản đã sửa thì PASS |
+| F | GUI mẫu cho lấy vật phẩm khi double-click, `bot spawn 1 gui` | WARN |
+| G | lệnh mẫu kiểm quyền sai, `bot spawn 1 permission` | WARN hoặc FAIL |
+| H | vùng claim + `probes.protection`, `bot spawn 1 protection` | PASS; tắt claim thì FAIL |
+| I | anticheat bất kỳ, `bot spawn 4 anticheat`, `export <id> all` | có ma trận, độ trễ, timeline |
+| J | `bot grant <bot> op --ttl-sec 30`; kill server khi còn OP, bật lại | bot không còn OP |
+| K | `bench <id>` với `gates` bật | đúng PASS/FAIL, `junit` đọc được trong CI |
+| L | `/spark profiler` trước và sau `connect` với 100 bot | ghi lại MSPT delta |
+
+Kiểm thử bot không cần server Paper: chạy một server giao thức offline ở localhost rồi
+`cd verifier-bots && node tools/loadtest.js <cổng> 1.21.4 10 50 100`.
