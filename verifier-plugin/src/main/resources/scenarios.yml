@@ -1,0 +1,37 @@
+# /verify test <tên> <player>
+scenarios:
+  fly-basic:
+    label: cheat:fly
+    countdown-seconds: 5
+    duration-seconds: 20
+    rest-seconds: 10
+    rounds: 30
+    instruction: "Bật fly và bay ngang, lên, xuống"
+  speed-basic:
+    label: cheat:speed
+    countdown-seconds: 5
+    duration-seconds: 20
+    rest-seconds: 5
+    rounds: 30
+    instruction: "Bật speed và chạy thẳng, chạy vòng"
+  killaura-basic:
+    label: cheat:killaura
+    countdown-seconds: 5
+    duration-seconds: 20
+    rest-seconds: 5
+    rounds: 30
+    instruction: "Bật killaura, đứng gần mob và đổi hướng nhìn"
+  reach-basic:
+    label: cheat:reach
+    countdown-seconds: 5
+    duration-seconds: 20
+    rest-seconds: 5
+    rounds: 30
+    instruction: "Bật reach và đánh từ xa"
+  legit-parkour:
+    label: legit
+    countdown-seconds: 5
+    duration-seconds: 30
+    rest-seconds: 5
+    rounds: 30
+    instruction: "Chạy nhảy bình thường"

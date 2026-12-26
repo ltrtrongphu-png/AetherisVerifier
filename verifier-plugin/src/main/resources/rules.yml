@@ -1,0 +1,25 @@
+# Quy tắc quét tĩnh. Thêm quy tắc riêng trong plugins/PluginVerifier/rules.yml cùng định dạng.
+# owner: tên lớp đầy đủ; method: tên method hoặc "*"; severity: low | medium | high
+rules:
+  - {id: process-exec, severity: high, owner: java.lang.Runtime, method: exec, message: "Gọi tiến trình hệ điều hành"}
+  - {id: process-builder, severity: high, owner: java.lang.ProcessBuilder, method: start, message: "Gọi tiến trình hệ điều hành"}
+  - {id: network-url, severity: medium, owner: java.net.URL, method: openConnection, message: "Kết nối mạng"}
+  - {id: network-stream, severity: medium, owner: java.net.URL, method: openStream, message: "Tải dữ liệu từ mạng"}
+  - {id: network-http, severity: medium, owner: java.net.http.HttpClient, method: send, message: "Gửi HTTP"}
+  - {id: network-http-async, severity: medium, owner: java.net.http.HttpClient, method: sendAsync, message: "Gửi HTTP"}
+  - {id: network-socket, severity: medium, owner: java.net.Socket, method: "<init>", message: "Mở socket"}
+  - {id: classload-url, severity: high, owner: java.net.URLClassLoader, method: "<init>", message: "Nạp class động từ URL hoặc file"}
+  - {id: classload-url-factory, severity: high, owner: java.net.URLClassLoader, method: newInstance, message: "Nạp class động từ URL hoặc file"}
+  - {id: classload-define, severity: high, owner: java.lang.invoke.MethodHandles$Lookup, method: defineClass, message: "Định nghĩa class lúc chạy"}
+  - {id: grant-op, severity: high, owner: org.bukkit.permissions.ServerOperator, method: setOp, message: "Plugin có thể cấp hoặc thu quyền OP"}
+  - {id: grant-op-player, severity: high, owner: org.bukkit.entity.Player, method: setOp, message: "Plugin có thể cấp hoặc thu quyền OP"}
+  - {id: grant-op-offline, severity: high, owner: org.bukkit.OfflinePlayer, method: setOp, message: "Plugin có thể cấp hoặc thu quyền OP"}
+  - {id: console-command, severity: medium, owner: org.bukkit.Bukkit, method: dispatchCommand, message: "Chạy lệnh (có thể bằng console)"}
+  - {id: console-command-server, severity: medium, owner: org.bukkit.Server, method: dispatchCommand, message: "Chạy lệnh (có thể bằng console)"}
+  - {id: thread-sleep, severity: medium, owner: java.lang.Thread, method: sleep, message: "Thread.sleep có thể làm đứng luồng server"}
+  - {id: raw-thread, severity: low, owner: java.lang.Thread, method: "<init>", message: "Tự tạo thread (không theo scheduler của server)"}
+  - {id: set-accessible, severity: low, owner: java.lang.reflect.Field, method: setAccessible, message: "Reflection phá encapsulation"}
+  - {id: set-accessible-method, severity: low, owner: java.lang.reflect.Method, method: setAccessible, message: "Reflection phá encapsulation"}
+  - {id: jdbc-connect, severity: low, owner: java.sql.DriverManager, method: getConnection, message: "Mở kết nối JDBC, cần chạy ngoài luồng server"}
+  - {id: netty-inject, severity: medium, owner: io.netty.channel.ChannelPipeline, method: addBefore, message: "Chèn handler vào pipeline Netty"}
+  - {id: netty-inject-after, severity: medium, owner: io.netty.channel.ChannelPipeline, method: addAfter, message: "Chèn handler vào pipeline Netty"}

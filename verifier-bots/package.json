@@ -1,0 +1,9 @@
+{
+  "name": "verifier-bots",
+  "version": "3.0.0",
+  "private": true,
+  "description": "Bot giao thức cho PluginVerifier. Chỉ kết nối tới 127.0.0.1.",
+  "engines": { "node": ">=22" },
+  "scripts": { "test": "node --test" },
+  "dependencies": { "mineflayer": "4.39.0" }
+}

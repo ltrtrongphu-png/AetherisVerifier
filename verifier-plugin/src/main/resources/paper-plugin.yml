@@ -1,0 +1,38 @@
+name: PluginVerifier
+version: '${version}'
+main: dev.trongphu.verifier.PluginVerifierPlugin
+loader: dev.trongphu.verifier.VerifierLoader
+api-version: '1.21'
+folia-supported: true
+author: trongphu
+description: Kiem chung plugin (quet tinh, do hieu nang, danh gia anticheat, bot test)
+dependencies:
+  server:
+    Vulcan:
+      load: BEFORE
+      required: false
+      join-classpath: true
+    packetevents:
+      load: BEFORE
+      required: false
+      join-classpath: true
+permissions:
+  pluginverifier.admin:
+    description: Toan quyen xem, dieu khien, xoa
+    default: op
+    children:
+      pluginverifier.view: true
+      pluginverifier.control: true
+      pluginverifier.delete: true
+  pluginverifier.view:
+    description: Xem phien, bao cao, so sanh
+    default: false
+  pluginverifier.control:
+    description: Ket noi, gan nhan, chay test, reload
+    default: false
+  pluginverifier.delete:
+    description: Xoa phien
+    default: false
+  pluginverifier.bot:
+    description: Dieu khien bot va autotest
+    default: op

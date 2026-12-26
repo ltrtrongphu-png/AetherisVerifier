@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PluginVerifier Report</title>
+<style>
+:root{--bg:#fff;--fg:#1b1f24;--card:#f4f6f8;--line:#d5dbe1;--good:#15803d;--bad:#b91c1c;--warn:#a16207;--mute:#64748b;--bar:#2563eb}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0f1216;--fg:#e6e9ee;--card:#191e25;--line:#323a45;--good:#4ade80;--bad:#f87171;--warn:#facc15;--mute:#94a3b8;--bar:#60a5fa}}
+:root[data-theme=dark]{--bg:#0f1216;--fg:#e6e9ee;--card:#191e25;--line:#323a45;--good:#4ade80;--bad:#f87171;--warn:#facc15;--mute:#94a3b8;--bar:#60a5fa}
+body{font:14px/1.5 system-ui,sans-serif;max-width:1100px;margin:0 auto;padding:20px;background:var(--bg);color:var(--fg)}
+h2{margin-top:32px}.wrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%}th,td{border:1px solid var(--line);padding:4px 8px;text-align:left;vertical-align:top}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:16px}
+.verdict{font-size:28px;font-weight:700}.PASS{color:var(--good)}.FAIL{color:var(--bad)}.WARN{color:var(--warn)}.INSUFFICIENT{color:var(--mute)}
+input,select,button{font:inherit;padding:4px 8px;margin:0 8px 8px 0;background:var(--card);color:var(--fg);border:1px solid var(--line);border-radius:4px}
+svg text{fill:var(--fg);font-size:11px}svg rect{fill:var(--bar)}svg polyline{fill:none;stroke:var(--bar);stroke-width:2}
+</style></head><body>
+<button id="theme" type="button">Sáng / Tối</button>
+<h1>PluginVerifier</h1><p id="meta"></p>
+<div class="card"><div class="verdict" id="verdict"></div><ul id="reasons"></ul><p id="confidence"></p></div>
+<h2>Độ chính xác (mỗi cửa sổ gắn nhãn là một mẫu)</h2><div id="charts"></div><div class="wrap" id="matrix"></div>
+<h2>CI gates</h2><div class="wrap" id="gates"></div>
+<h2>Kết quả probe</h2><p id="profiles"></p><div class="wrap" id="findingsProbe"></div>
+<h2>Độ trễ phát hiện</h2><div class="wrap" id="latency"></div>
+<h2>Dòng thời gian nhân quả</h2><select id="reaction"></select><div class="wrap" id="chain"></div>
+<h2>Cửa sổ cheat/exploit không có phản ứng (nghi bypass/desync)</h2><div class="wrap" id="unanswered"></div>
+<h2>Handler p50 / p95 / p99 (10 listener chậm nhất)</h2><div class="wrap" id="bars"></div>
+<h2>Bằng chứng</h2>
+<input id="player" placeholder="Lọc người chơi"><select id="check"><option value="">Mọi check</option></select>
+<select id="suspect"><option value="">Tất cả</option><option value="1">Nghi False Positive</option><option value="0">Không nghi ngờ</option></select>
+<div class="wrap" id="evidence"></div>
+<button id="prev" type="button">Trước</button><button id="next" type="button">Sau</button><span id="page"></span>
+<h2>p99 theo thời gian (khoảng 10 giây)</h2><select id="series"></select><div class="wrap" id="perf"></div><div class="wrap" id="spikes"></div>
+<h2>Thời gian xử lý listener và check (µs)</h2><div class="wrap" id="listeners"></div>
+<h2>Nhóm lỗi</h2><div class="wrap" id="errors"></div>
+<h2>Hành động</h2><div class="wrap" id="actions"></div>
+<h2>Quét tĩnh (dấu hiệu cần xem lại, không phải kết luận)</h2><p id="scanMeta"></p><p id="risk"></p><div class="wrap" id="findings"></div>
+<h3>@EventHandler</h3><div class="wrap" id="handlers"></div><h3>Lời gọi đáng chú ý</h3><div class="wrap" id="uses"></div>
+<script type="application/json" id="data">__DATA__</script>
+<script>
+'use strict';
+const D = JSON.parse(document.getElementById('data').textContent);
+const $ = id => document.getElementById(id);
+const el = (tag, text) => { const e = document.createElement(tag); if (text != null) e.textContent = text; return e; };
+function table(id, heads, rows) {
+  const t = el('table');
+  const add = (cells, tag) => { const tr = t.insertRow(); cells.forEach(c => tr.appendChild(el(tag, c ?? '—'))); };
+  add(heads, 'th'); rows.forEach(r => add(r, 'td'));
+  $(id).replaceChildren(t);
+  if (!rows.length) $(id).append('Chưa có dữ liệu.');
+}
+$('theme').onclick = () => {
+  const root = document.documentElement;
+  const dark = root.dataset.theme ? root.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+  root.dataset.theme = dark ? 'light' : 'dark';
+};
+const pct = v => v == null ? 'n/a' : (v * 100).toFixed(1) + '%';
+const range = i => i ? ` [${pct(i.low)}–${pct(i.high)}]` : '';
+const time = ms => ms ? new Date(ms).toLocaleString('vi-VN') : '—';
+const us = n => (n / 1000).toFixed(1);
+$('meta').textContent = `Plugin: ${D.plugin} ${D.targetVersion || ''} · Phiên: ${D.sessionId} · ${D.status} · ${time(D.started)} → ${time(D.ended)} · SHA-256: ${D.jarSha256 || 'n/a'}`;
+const C = D.conclusion, A = D.accuracy;
+$('verdict').textContent = C.text; $('verdict').className = 'verdict ' + C.verdict;
+C.reasons.forEach(r => $('reasons').append(el('li', r)));
+$('confidence').textContent = `Số mẫu: ${C.trials}. ${C.confidence.join(' · ')}`;
+const row = (name, m) => [name, m.tp, m.fp, m.fn, m.tn, pct(m.precision) + range(m.precisionCi),
+  pct(m.recall) + range(m.recallCi), pct(m.falsePositiveRate) + range(m.falsePositiveRateCi), pct(m.f1)];
+table('matrix', ['Phạm vi', 'TP', 'FP', 'FN', 'TN', 'Precision', 'Recall', 'FPR', 'F1'], [
+  row('Tổng', A.overall), row('Tổng (bỏ mẫu nghi do lag)', A.overallWithoutSuspects),
+  row('Người thật', A.humans), row('Bot (mô phỏng)', A.bots),
+  ...Object.entries(A.byCategory).map(([k, m]) => row('Loại cheat: ' + k, m)),
+  ...Object.entries(A.byScenario).map(([k, m]) => row('Kịch bản: ' + k, m)),
+  ...Object.entries(A.byCheck).map(([k, m]) => row('Check: ' + k, m))]);
+$('matrix').append(`Bỏ qua vì quá ngắn: ${A.skippedShortTrials}. Flag khác loại trong mẫu cheat: ${A.offCategoryFlags}. ` +
+  `Thời gian đến flag đầu tiên (trung vị): ${A.firstFlag.medianMillis == null ? 'n/a' : A.firstFlag.medianMillis + ' ms'}. ` +
+  'Kết quả với bot chỉ là mô phỏng, không chứng minh bắt được mọi cheat client.');
+const SVG = 'http://www.w3.org/2000/svg';
+function node(tag, attrs, text) {
+  const e = document.createElementNS(SVG, tag);
+  Object.entries(attrs).forEach(([k, v]) => e.setAttribute(k, v));
+  if (text != null) e.textContent = text;
+  return e;
+}
+(function recallChart() {
+  const cats = Object.entries(A.byCategory);
+  if (!cats.length) return;
+  const svg = node('svg', {viewBox: `0 0 600 ${cats.length * 22}`, width: '100%'});
+  cats.forEach(([name, m], i) => {
+    const y = i * 22, v = m.recall || 0;
+    svg.append(node('text', {x: 0, y: y + 15}, 'Recall ' + name),
+      node('rect', {x: 140, y: y + 4, width: 380 * v, height: 14}),
+      node('text', {x: 526, y: y + 15}, pct(m.recall)));
+  });
+  $('charts').append(svg);
+})();
+const keys = [...new Set(D.perfSamples.map(s => s.listener + ' | ' + s.event))];
+keys.forEach(k => $('series').append(el('option', k)));
+function perf() {
+  const list = D.perfSamples.filter(s => s.listener + ' | ' + s.event === $('series').value);
+  if (!list.length) { $('perf').textContent = 'Chưa có mẫu.'; return; }
+  const max = Math.max(...list.map(s => s.p99), 1);
+  const svg = node('svg', {viewBox: '0 0 600 160', width: '100%'});
+  const points = list.map((s, i) => `${list.length === 1 ? 300 : 10 + i * 580 / (list.length - 1)},${150 - 130 * s.p99 / max}`);
+  svg.append(node('polyline', {points: points.join(' ')}), node('text', {x: 4, y: 12}, 'max ' + us(max) + ' µs'));
+  $('perf').replaceChildren(svg);
+}
+$('series').onchange = perf; perf();
+table('spikes', ['Đột biến lúc', 'Listener', 'Event', 'p99 µs'], D.spikes.map(s => [time(s.time), s.listener, s.event, us(s.p99)]));
+let page = 0; const SIZE = 100; let filtered = [];
+[...new Set(D.evidence.map(e => e.check))].sort().forEach(c => $('check').append(el('option', c)));
+function show() {
+  const pages = Math.max(1, Math.ceil(filtered.length / SIZE));
+  page = Math.min(Math.max(0, page), pages - 1);
+  table('evidence', ['Thời gian', 'Người chơi', 'Check', 'Loại', 'VL', 'Ping', 'TPS', 'Nghi vấn', 'Chi tiết', 'Ngữ cảnh'],
+    filtered.slice(page * SIZE, (page + 1) * SIZE).map(e => [time(e.time), e.playerName, e.check, e.category, e.vl, e.ping,
+      (+e.tps).toFixed(1), e.suspectReason, e.detail, e.context]));
+  $('page').textContent = `Trang ${page + 1}/${pages} · ${filtered.length} flag`;
+}
+function filter() {
+  const p = $('player').value.toLowerCase(), c = $('check').value, s = $('suspect').value;
+  filtered = D.evidence.filter(e => e.playerName.toLowerCase().includes(p) && (!c || e.check === c)
+    && (s === '' || e.suspectFalsePositive === (s === '1')));
+  page = 0; show();
+}
+$('player').oninput = filter; $('check').onchange = filter; $('suspect').onchange = filter;
+$('prev').onclick = () => { page--; show(); }; $('next').onclick = () => { page++; show(); }; filter();
+table('listeners', ['Listener', 'Event', 'Priority', 'Gọi', 'TB', 'p50', 'p95', 'p99', 'Max', 'Lỗi', 'Huỷ', 'Bỏ huỷ'],
+  [...D.listeners].sort((a, b) => b.calls * b.avgNanos - a.calls * a.avgNanos).map(l => [l.listener, l.event, l.priority, l.calls,
+    us(l.avgNanos), us(l.p50Nanos), us(l.p95Nanos), us(l.p99Nanos), us(l.maxNanos), l.errors, l.cancelled, l.uncancelled]));
+table('errors', ['Dấu vân tay', 'Loại', 'Số lần', 'Lần đầu', 'Lần cuối', 'Thông báo', 'Stack'],
+  D.errorGroups.map(g => [g.fingerprint, g.type, g.count, time(g.firstSeen), time(g.lastSeen), g.message, g.stack]));
+table('actions', ['Thời gian', 'Người chơi', 'Loại', 'Chi tiết', 'Nguồn'],
+  D.actions.slice(0, 1000).map(a => [time(a.time), a.playerId, a.type, a.detail, a.inferred ? 'suy đoán' : 'AntiCheat báo']));
+const S = D.staticScan;
+if (S) {
+  $('scanMeta').textContent = `${S.jar}: ${S.classes} class, folia-supported=${S.foliaSupported}. ${(S.warnings || []).join(' | ')}`;
+  table('findings', ['Mức', 'Quy tắc', 'Nội dung', 'Bằng chứng'], (S.findings || []).map(f => [f.severity, f.rule, f.message, f.evidence.join(', ')]));
+  table('handlers', ['Class', 'Method', 'Event', 'Priority', 'ignoreCancelled'], S.handlers.map(h => [h.owner, h.method, h.event, h.priority, String(h.ignoreCancelled)]));
+  table('uses', ['Nhóm', 'Đích', 'Số lần', 'Nơi gọi'], S.apiUses.map(u => [u.category, u.target, u.count, u.sites.join(', ')]));
+} else $('scanMeta').textContent = 'Không có kết quả quét.';
+table('gates', ['Gate', 'Giới hạn', 'Thực tế', 'Kết quả'], D.gates.checks.map(c => [c.gate, c.limit, c.actual, c.verdict]));
+$('profiles').textContent = 'Hồ sơ: ' + (D.profiles.join(', ') || 'không xác định') +
+  ` · MSPT trước ${D.metrics.baselineMspt < 0 ? 'n/a' : D.metrics.baselineMspt.toFixed(2)} / trong phiên ${D.metrics.meanMspt < 0 ? 'n/a' : D.metrics.meanMspt.toFixed(2)}`;
+table('findingsProbe', ['Probe', 'Trạng thái', 'Kiểm tra', 'Chi tiết'], D.findings.map(f => [f.probe, f.status, f.title, f.detail]));
+table('latency', ['Phản ứng', 'Số lần', 'Có đo', 'p50 ms', 'p95 ms', 'p50 tick', 'p95 tick'],
+  D.latency.map(l => [l.type, l.count, l.measured, l.p50Millis, l.p95Millis, l.p50Ticks, l.p95Ticks]));
+D.reactions.slice(0, 500).forEach((r, i) => {
+  const o = el('option', `${time(r.time)} · ${r.playerName} · ${r.type} · ${r.latencyMillis < 0 ? '?' : r.latencyMillis + ' ms'} · ${r.attribution}`);
+  o.value = i; $('reaction').append(o);
+});
+function chain() {
+  const r = D.reactions[$('reaction').value];
+  let nodes = [];
+  try { nodes = JSON.parse(r.chain || '[]'); } catch (e) { nodes = []; }
+  table('chain', ['Seq', 'Tick', '+ms', 'Loại', 'Tên', 'Chi tiết'],
+    nodes.map(n => [n.seq, n.tick, n.time - nodes[0].time, n.kind, n.type, n.detail]));
+}
+$('reaction').onchange = chain; if (D.reactions.length) chain(); else $('chain').textContent = 'Chưa có phản ứng nào.';
+table('unanswered', ['Người chơi', 'Nhãn', 'Kịch bản', 'Bắt đầu', 'Kết thúc'],
+  D.unanswered.map(t => [t.playerName, t.label, t.scenario, time(t.start), time(t.end)]));
+(function bars() {
+  const top = [...D.listeners].sort((a, b) => b.p99Nanos - a.p99Nanos).slice(0, 10);
+  if (!top.length) { $('bars').textContent = 'Chưa có dữ liệu.'; return; }
+  const max = Math.max(...top.map(l => l.p99Nanos), 1);
+  const svg = node('svg', {viewBox: `0 0 700 ${top.length * 36}`, width: '100%'});
+  top.forEach((l, i) => {
+    const y = i * 36;
+    svg.append(node('text', {x: 0, y: y + 18}, (l.listener.split('.').pop() + ' · ' + l.event).slice(0, 42)));
+    [l.p50Nanos, l.p95Nanos, l.p99Nanos].forEach((v, k) => svg.append(
+      node('rect', {x: 260, y: y + 2 + k * 10, width: Math.max(1, 340 * v / max), height: 8, opacity: 0.4 + 0.3 * k})));
+    svg.append(node('text', {x: 606, y: y + 18}, `${us(l.p50Nanos)}/${us(l.p95Nanos)}/${us(l.p99Nanos)}`));
+  });
+  $('bars').append(svg);
+})();
+if (S && S.riskScore != null) $('risk').textContent = `Risk score (ASM): ${S.riskScore}/100 · capability: ${(S.capabilityHints || []).join(', ') || '—'} · ${(S.entryPoints || []).length} entry point`;
+</script></body></html>

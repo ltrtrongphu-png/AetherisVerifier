@@ -1,0 +1,124 @@
+config-version: 2
+language: vi            # vi hoặc en (tin nhắn trong game; báo cáo luôn bằng tiếng Việt)
+
+pipeline:
+  ring-capacity: 8192   # làm tròn lên luỹ thừa của 2; đổi xong phải khởi động lại
+  batch-size: 256
+  shards: 4             # chia hàng đợi theo người chơi (luỹ thừa của 2)
+  wait-strategy: sleeping   # sleeping | yielding | blocking (không có busy-spin)
+
+# Flag xảy ra khi vượt ngưỡng sẽ bị đánh dấu "nghi False Positive".
+false-positive:
+  ping-above: 200
+  tps-below: 18.0
+
+evaluation:
+  grace-millis: 1000       # flag đến trễ tối đa sau khi đóng nhãn
+  min-trial-millis: 3000   # cửa sổ nhãn ngắn hơn sẽ bị bỏ qua
+  min-samples: 30          # ít hơn số này mỗi nhãn thì cảnh báo
+  bypass-permissions: []   # ví dụ [myanticheat.bypass]: cảnh báo khi người test đang có
+
+# /verify label <player> cheat:<loại> -> check nào được tính là "đúng loại".
+# Chỉ dùng khi AntiCheat không tự khai category qua API.
+check-categories:
+  fly: [fly, flight, gravity]
+  speed: [speed, timer]
+  killaura: [killaura, aura, aim, hitbox]
+  reach: [reach, hitbox]
+
+adapters:
+  vulcan: true
+  packetevents: true
+
+# Hook thêm sự kiện Bukkit bất kỳ. player/check/vl/detail là chuỗi getter, ví dụ getCheck.getName
+event-hooks: []
+# event-hooks:
+#   - plugin: MyAntiCheat
+#     event: com.example.anticheat.api.FlagEvent
+#     player: getPlayer
+#     check: getCheckName
+#     vl: getViolations
+#     detail: getDetails
+
+retention:
+  max-days: 30           # 0 = không giới hạn
+  max-megabytes: 512     # 0 = không giới hạn
+
+# Ngưỡng cho /verify compare (bản mới so với bản cũ)
+compare:
+  min-listener-calls: 100
+  p99:
+    warn-percent: 20
+    warn-millis: 0.5
+    fail-percent: 50
+    fail-millis: 1
+  recall-drop:
+    warn: 0.05
+    fail: 0.10
+  fpr-rise:
+    warn: 0.02
+    fail: 0.05
+
+webhook:
+  enabled: false
+  url: ""                # Discord webhook (https). Không bao giờ được ghi ra log.
+
+# Người chơi ảo. CHỈ dùng trên server test: cần server-ip=127.0.0.1 và online-mode=false.
+bots:
+  enabled: false
+  test-server: false
+  max-bots: 10           # đặt 100 để chạy đủ 100 bot
+  ramp-ms: 250           # giãn cách giữa hai lần bot vào server
+  allow-op: false        # cho phép /verify bot grant <..> op (tự thu hồi sau ttl)
+  node-command: node     # Node.js 22+; chạy "npm ci" trong plugins/PluginVerifier/bots
+  stop-below-tps: 15
+  folia-world: ""        # Folia: tên world test tạo sẵn
+  soak-minutes: 120
+  matrix:
+    pings: [0, 100, 300]
+    jitter: 20
+    bot-counts: [1]
+    seconds: 15
+    rounds: 1            # tăng lên 30 để đủ mẫu thống kê
+    intensity: 0.5       # 0 nhẹ .. 1 lộ liễu
+  schedule: []
+  # schedule:
+  #   - {every-minutes: 1440, plugin: MyShop, level: smoke}
+  on-jar-change: []      # tên plugin: tự chạy smoke khi JAR đổi sau khi khởi động lại
+
+# Đọc sự kiện của bất kỳ plugin nào, không cần sửa code. Đường dẫn là chuỗi getter.
+extractors: []
+# extractors:
+#   - plugin: MyPlugin
+#     eventClass: com.example.api.ViolationEvent
+#     playerPath: getPlayer
+#     checkPath: getCheck.getName
+#     severityPath: getViolations
+#     detailPath: getDetails
+#     reasonPath: getReason
+#     cancelSignals: [isBlocked]
+
+# Probe chạy bằng: /verify bot spawn <n> auto | economy | gui | permission | protection | combat | anticheat
+probes:
+  state-leak: true       # báo handler huỷ event nhưng vẫn đổi máu/vật phẩm/vị trí
+  economy:
+    commands: []         # ví dụ ["/pay {other} 10", "/sellall"]; {other}, {self}
+    invariants: [no-money-gain, no-negative, no-item-gain]   # thêm conserve-money nếu chỉ chuyển tiền
+    repeats: 5
+  gui:
+    open-commands: []    # bỏ trống: đoán theo tên lệnh chứa menu/gui/shop/open
+  permission:
+    denial-patterns: ["(?i)permission", "(?i)unknown (or incomplete )?command", "(?i)không (có )?quyền"]
+  protection:
+    world: ""            # world chứa vùng được bảo vệ (bot đứng ngoài, phía x nhỏ)
+    min: [0, 0, 0]
+    max: [0, 0, 0]
+  combat:
+    seconds: 10
+
+# Ngưỡng CI cho /verify bench và export junit. -1 = tắt.
+gates:
+  max-fpr-upper-ci: -1     # ví dụ 0.05 (cận trên Wilson 95%)
+  min-recall: -1           # ví dụ 0.9
+  max-p99-handler-us: -1   # ví dụ 500
+  max-mspt-delta: -1       # ví dụ 5.0
