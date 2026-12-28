@@ -13,7 +13,11 @@ public record Latency(String type, int count, int measured, long p50Millis, long
 
     public static List<Latency> of(List<Reaction> reactions) {
         Map<String, List<Reaction>> byType = new TreeMap<>();
-        for (Reaction r : reactions) byType.computeIfAbsent(r.type(), k -> new ArrayList<>()).add(r);
+        for (Reaction r : reactions) {
+            // Only a reaction inside the target handler or explicitly reported by its API is attributable.
+            if (!"causal".equals(r.attribution()) && !"reported".equals(r.attribution())) continue;
+            byType.computeIfAbsent(r.type(), k -> new ArrayList<>()).add(r);
+        }
         List<Latency> out = new ArrayList<>();
         byType.forEach((type, list) -> {
             long[] ms = list.stream().mapToLong(Reaction::latencyMillis).filter(v -> v >= 0).sorted().toArray();
