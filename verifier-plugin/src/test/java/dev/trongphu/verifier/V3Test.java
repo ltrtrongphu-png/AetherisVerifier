@@ -71,6 +71,7 @@ class V3Test {
         for (String language : List.of("vi", "en")) {
             Lang.load(language, null);
             for (String key : List.of("finding.bot-disconnected.title", "finding.bot-disconnected.detail",
+                    "finding.player-disconnected.title", "finding.player-disconnected.detail",
                     "finding.packet-hook-unavailable.title", "finding.packet-hook-unavailable.detail",
                     "finding.packet-hook-disabled.detail", "finding.gui-not-configured.title",
                     "finding.gui-not-configured.detail", "finding.permission-patterns-missing.title",
