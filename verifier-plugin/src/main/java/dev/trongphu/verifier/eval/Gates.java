@@ -25,14 +25,16 @@ public record Gates(double maxFprUpperCi, double minRecall, double maxP99Handler
     public Outcome evaluate(Evaluator.Matrix accuracy, long p99Nanos, double baselineMspt, double meanMspt,
                             boolean complete, boolean accuracySamplesSufficient) {
         List<Check> checks = new ArrayList<>();
-        if (maxFprUpperCi >= 0) {
-            Stats.Interval ci = accuracy.falsePositiveRateCi;
-            add(checks, "max-fpr-upper-ci", maxFprUpperCi, ci == null ? null : ci.high(), false);
-        }
-        if (minRecall >= 0) add(checks, "min-recall", minRecall, accuracy.recall, true);
-        if ((maxFprUpperCi >= 0 || minRecall >= 0) && !accuracySamplesSufficient) {
-            checks.add(new Check("accuracy-samples", "đủ mẫu cheat và legit", "dưới ngưỡng",
+        boolean accuracyGatesEnabled = maxFprUpperCi >= 0 || minRecall >= 0;
+        if (accuracyGatesEnabled && !accuracySamplesSufficient) {
+            checks.add(new Check("accuracy-samples", "đủ mẫu cheat theo loại và legit", "dưới ngưỡng",
                     Comparator.Verdict.INSUFFICIENT));
+        } else {
+            if (maxFprUpperCi >= 0) {
+                Stats.Interval ci = accuracy.falsePositiveRateCi;
+                add(checks, "max-fpr-upper-ci", maxFprUpperCi, ci == null ? null : ci.high(), false);
+            }
+            if (minRecall >= 0) add(checks, "min-recall", minRecall, accuracy.recall, true);
         }
         if (maxP99HandlerMicros >= 0) {
             add(checks, "max-p99-handler-us", maxP99HandlerMicros, p99Nanos <= 0 ? null : p99Nanos / 1000.0, false);
