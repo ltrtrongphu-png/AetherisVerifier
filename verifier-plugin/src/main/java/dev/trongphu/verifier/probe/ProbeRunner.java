@@ -1,6 +1,7 @@
 package dev.trongphu.verifier.probe;
 
 import com.google.gson.JsonObject;
+import dev.trongphu.verifier.Lang;
 import dev.trongphu.verifier.bot.BotManager;
 import dev.trongphu.verifier.profile.Capability;
 import dev.trongphu.verifier.session.Session;
@@ -121,8 +122,8 @@ public final class ProbeRunner {
     private void gui(Session session, List<BotManager.Bot> team) {
         List<String> commands = settings().guiCommands();
         if (commands.isEmpty()) {
-            report(session, "gui", "INSUFFICIENT", "Chưa khai báo probes.gui.open-commands",
-                    "Không tự đoán lệnh GUI từ tên command; cần khai báo lệnh mở menu đã xác minh.");
+            report(session, "gui", "INSUFFICIENT", Lang.t("finding.gui-not-configured.title"),
+                    Lang.t("finding.gui-not-configured.detail"));
             return;
         }
         BotManager.Bot bot = team.getFirst();
@@ -143,15 +144,15 @@ public final class ProbeRunner {
             BotManager.sleep(500);
             Map<String, Integer> after = on(bot, () -> Snapshots.items(bot.player));
             if (attempted < 7) {
-                report(session, "gui", "INSUFFICIENT", "GUI đóng trước khi chạy đủ 7 thao tác · " + command,
-                        "đã thử " + attempted + "/7, bỏ qua " + skipped);
+                report(session, "gui", "INSUFFICIENT", Lang.t("finding.gui-incomplete.title", command),
+                        Lang.t("finding.gui-incomplete.detail", attempted, skipped));
                 continue;
             }
             var result = Invariants.check(new Invariants.State(Map.of(), before), new Invariants.State(Map.of(), after),
                     List.of("no-item-gain")).getFirst();
             String status = failed > 0 || !result.status().equals("PASS") ? "WARN" : "PASS";
-            report(session, "gui", status, "GUI click stress · " + command,
-                    "hoàn tất " + completed + "/7, lỗi " + failed + ", bỏ qua " + skipped + "; " + result.detail());
+            report(session, "gui", status, Lang.t("finding.gui-stress.title", command),
+                    Lang.t("finding.gui-stress.detail", completed, failed, skipped, result.detail()));
         }
     }
 
@@ -167,8 +168,8 @@ public final class ProbeRunner {
         Plugin target = session.target();
         List<Pattern> denial = settings().denialPatterns().stream().map(Pattern::compile).toList();
         if (denial.isEmpty()) {
-            report(session, "permission", "INSUFFICIENT", "Chưa khai báo probes.permission.denial-patterns",
-                    "Không thể xác minh phản hồi từ chối quyền nếu không có mẫu nhận diện.");
+            report(session, "permission", "INSUFFICIENT", Lang.t("finding.permission-patterns-missing.title"),
+                    Lang.t("finding.permission-patterns-missing.detail"));
             return;
         }
         List<Command> guarded = commandsOf(target).stream().filter(c -> c.getPermission() != null
