@@ -340,7 +340,10 @@ public final class ProbeRunner {
                     "seconds", settings().combatSeconds(), "intensity", 0.8));
             BotManager.sleep(500);
         } finally {
-            HandlerList.unregisterAll(monitor);
+            BotManager.await(manager.schedulers().globalGet(() -> {
+                HandlerList.unregisterAll(monitor);
+                return null;
+            }), 10);
         }
         long hits = monitor.hits.sum(), cancelled = monitor.cancelled.sum();
         if (hits + cancelled == 0) {
