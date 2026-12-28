@@ -19,7 +19,7 @@ public final class ServerListener implements Listener {
 
     @EventHandler
     public void onQuit(PlayerQuitEvent event) {
-        manager.unlabel(event.getPlayer().getUniqueId());
+        manager.playerDisconnected(event.getPlayer().getUniqueId(), event.getPlayer().getName(), "PlayerQuitEvent");
         manager.context().forget(event.getPlayer().getUniqueId());
     }
 
