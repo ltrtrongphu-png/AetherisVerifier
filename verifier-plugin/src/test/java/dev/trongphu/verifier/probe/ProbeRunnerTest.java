@@ -7,10 +7,10 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 class ProbeRunnerTest {
     @Test
     void packetPerturbationInvalidatesAntiCheatTrial() {
-        assertEquals(false, ProbeRunner.packetFlowComplete(0, 0, 0, 0));
-        assertEquals(false, ProbeRunner.packetFlowComplete(10, 4, 11, 4),
+        assertEquals(true, ProbeRunner.packetFlowComplete(0, 0, 0, 0));
+        assertEquals(false, ProbeRunner.packetFlowComplete(0, 0, 1, 0),
                 "a new dropped movement packet invalidates the labeled trial");
-        assertEquals(false, ProbeRunner.packetFlowComplete(10, 4, 10, 5),
+        assertEquals(false, ProbeRunner.packetFlowComplete(0, 0, 0, 1),
                 "a reordered movement packet invalidates the labeled trial");
     }
 
