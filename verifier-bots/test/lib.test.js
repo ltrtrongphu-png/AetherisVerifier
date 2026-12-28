@@ -47,6 +47,36 @@ test('mất gói chỉ áp dụng cho gói di chuyển, đảo thứ tự không
   assert.deepStrictEqual(sent, ['keep_alive', 'position', 'look']);
 });
 
+test('GUI stress reports attempted, completed and failed clicks', async () => {
+  const bot = {
+    currentWindow: {},
+    clicks: 0,
+    clickWindow: async () => {
+      bot.clicks++;
+      if (bot.clicks === 3) throw new Error('rejected click');
+    },
+    closeWindow: () => { bot.currentWindow = null; }
+  };
+  const result = await lib.guiStress(bot, async () => {}, 50);
+  assert.deepStrictEqual(result, { attempted: 7, completed: 6, failed: 1, skipped: 0 });
+});
+
+test('GUI stress reports insufficient operations when the window closes early', async () => {
+  const bot = {
+    currentWindow: {},
+    clickWindow: async () => { bot.currentWindow = null; },
+    closeWindow: () => { bot.currentWindow = null; }
+  };
+  const result = await lib.guiStress(bot, async () => {}, 50);
+  assert.deepStrictEqual(result, { attempted: 1, completed: 1, failed: 0, skipped: 6 });
+});
+
+test('GUI stress does not claim any attempt without an open window', async () => {
+  const bot = { currentWindow: null, clickWindow: async () => {}, closeWindow: () => {} };
+  const result = await lib.guiStress(bot, async () => {}, 50);
+  assert.deepStrictEqual(result, { attempted: 0, completed: 0, failed: 0, skipped: 7 });
+});
+
 test('bản ghi giữ được BigInt và Buffer', () => {
   const value = { id: 123n, data: Buffer.from([1, 2]) };
   assert.deepStrictEqual(lib.decode(lib.encode(value)), value);
