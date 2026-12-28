@@ -521,12 +521,20 @@ public final class BotManager {
         ownWorld = false;
         try {
             sleep(1000);
-            Path folder = w.getWorldFolder().toPath();
-            boolean unloaded = await(manager.schedulers().globalGet(() -> {
-                Location out = Bukkit.getWorlds().getFirst().getSpawnLocation();
-                w.getPlayers().forEach(p -> p.teleport(out));
-                return Bukkit.unloadWorld(w, false);
-            }), 30);
+            Path folder = await(manager.schedulers().globalGet(w::getWorldFolder), 10).toPath();
+            Location out = await(manager.schedulers().globalGet(
+                    () -> Bukkit.getWorlds().getFirst().getSpawnLocation()), 10);
+            List<Player> occupants = await(manager.schedulers().globalGet(() -> List.copyOf(w.getPlayers())), 10);
+            for (Player player : occupants) {
+                try {
+                    java.util.concurrent.CompletableFuture<Boolean> teleport = await(
+                            manager.schedulers().entityGet(player, () -> player.teleportAsync(out)), 10);
+                    await(teleport, 30);
+                } catch (RuntimeException e) {
+                    manager.plugin().getLogger().warning("Không chuyển được bot khỏi world test: " + e.getMessage());
+                }
+            }
+            boolean unloaded = await(manager.schedulers().globalGet(() -> Bukkit.unloadWorld(w, false)), 30);
             if (unloaded) deleteMarked(folder);
         } catch (RuntimeException e) {
             manager.plugin().getLogger().warning("Chưa xoá được world test, sẽ xoá lần khởi động sau: " + e.getMessage());
@@ -543,21 +551,58 @@ public final class BotManager {
         }
     }
 
-    /** Removes worlds left behind by a crash. Call at startup. */
+    /** Removes worlds left behind by a crash. Call from a worker thread: filesystem access is blocking. */
     public void cleanupLeftovers() {
-        deopJournal();
-        Path container = Bukkit.getWorldContainer().toPath();
-        try (Stream<Path> children = Files.list(container)) {
-            children.filter(p -> p.getFileName().toString().startsWith(WORLD_PREFIX)
-                    && Bukkit.getWorld(p.getFileName().toString()) == null).toList().forEach(BotManager::deleteMarked);
-        } catch (IOException e) {
+        Path journal = opJournal();
+        if (Files.isRegularFile(journal)) {
+            try {
+                List<String> names = Files.readAllLines(journal);
+                await(manager.schedulers().globalGet(() -> {
+                    revokeOfflineOps(names);
+                    return null;
+                }), 10);
+                Files.deleteIfExists(journal);
+            } catch (IOException | RuntimeException e) {
+                manager.plugin().getLogger().severe("Không thu hồi được OP của bot từ journal, xem " + journal + ": " + e);
+            }
+        }
+        try {
+            Path container = await(manager.schedulers().globalGet(Bukkit::getWorldContainer), 10).toPath();
+            List<Path> children;
+            try (Stream<Path> stream = Files.list(container)) {
+                children = stream.filter(p -> p.getFileName().toString().startsWith(WORLD_PREFIX)).toList();
+            }
+            for (Path child : children) {
+                String name = child.getFileName().toString();
+                boolean loaded = await(manager.schedulers().globalGet(() -> Bukkit.getWorld(name) != null), 10);
+                if (!loaded) deleteMarked(child);
+            }
+        } catch (IOException | RuntimeException e) {
             manager.plugin().getLogger().warning("Không quét được world cũ: " + e.getMessage());
+        }
+    }
+
+    private void revokeOfflineOps(List<String> names) {
+        for (String name : new java.util.LinkedHashSet<>(names)) {
+            if (name.startsWith("PV_")) Bukkit.getOfflinePlayer(name).setOp(false);
+        }
+    }
+
+    /** onDisable: synchronously revoke journalled OP before the server stops accepting changes. */
+    private void deopJournalOnDisable() {
+        Path journal = opJournal();
+        if (!Files.isRegularFile(journal)) return;
+        try {
+            revokeOfflineOps(Files.readAllLines(journal));
+            Files.deleteIfExists(journal);
+        } catch (IOException | RuntimeException e) {
+            manager.plugin().getLogger().severe("Không thu hồi được OP của bot, xem " + journal + ": " + e);
         }
     }
 
     /** onDisable: only closes the process; no scheduling is possible any more. */
     public void shutdown() {
-        deopJournal();
+        deopJournalOnDisable();
         bots.clear();
         closeProcess();
     }
