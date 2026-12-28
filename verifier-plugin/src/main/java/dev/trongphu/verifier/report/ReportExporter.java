@@ -91,6 +91,11 @@ public final class ReportExporter {
         var errors = repository.errorGroups(sessionId);
         var samples = repository.perfSamples(sessionId);
         String stats = liveStatsJson != null ? liveStatsJson : session.statsJson();
+        var meta = repository.meta(sessionId);
+        var outcome = gates.evaluate(accuracy.overall(), meta.handlerP99Nanos(), meta.baselineMspt(),
+                meta.meanMspt(), "completed".equals(session.status())
+                        && session.dropped() == 0 && session.writeErrors() == 0,
+                accuracy.warnings().isEmpty());
 
         Map<String, Object> report = new LinkedHashMap<>();
         report.put("schemaVersion", SCHEMA_VERSION);
@@ -104,7 +109,7 @@ public final class ReportExporter {
         report.put("generated", System.currentTimeMillis());
         report.put("dropped", session.dropped());
         report.put("writeErrors", session.writeErrors());
-        report.put("conclusion", conclude(session, accuracy, errors.size(), stats));
+        report.put("conclusion", conclude(session, accuracy, errors.size(), stats, outcome));
         report.put("accuracy", accuracy);
         report.put("listeners", stats == null ? List.of() : JsonParser.parseString(stats));
         report.put("perfSamples", samples);
@@ -117,10 +122,6 @@ public final class ReportExporter {
         report.put("evidence", evidence);
         var reactions = repository.reactions(sessionId);
         var findings = repository.findings(sessionId);
-        var meta = repository.meta(sessionId);
-        var outcome = gates.evaluate(accuracy.overall(), meta.handlerP99Nanos(), meta.baselineMspt(),
-                meta.meanMspt(), "completed".equals(session.status()) && session.dropped() == 0 && session.writeErrors() == 0,
-                accuracy.warnings().isEmpty());
         report.put("profiles", meta.profiles() == null || meta.profiles().isEmpty()
                 ? List.of() : List.of(meta.profiles().split(",")));
         report.put("metrics", meta);
@@ -193,7 +194,8 @@ public final class ReportExporter {
         return session;
     }
 
-    private Conclusion conclude(Repository.SessionRow s, Evaluator.Result a, int errorGroups, String stats) {
+    private Conclusion conclude(Repository.SessionRow s, Evaluator.Result a, int errorGroups, String stats,
+                                Gates.Outcome gateOutcome) {
         List<String> reasons = new ArrayList<>();
         List<Comparator.Verdict> verdicts = new ArrayList<>();
         verdicts.add(Comparator.Verdict.PASS);
@@ -241,6 +243,14 @@ public final class ReportExporter {
             verdicts.add(Comparator.Verdict.WARN);
             reasons.add("Bỏ sót " + a.overall().fn + " mẫu cheat");
         }
+        if (gateOutcome != null) {
+            for (Gates.Check check : gateOutcome.checks()) {
+                if (check.verdict() != Comparator.Verdict.PASS) {
+                    verdicts.add(check.verdict());
+                    reasons.add("Gate " + check.gate() + ": " + check.actual() + " (" + check.limit() + ")");
+                }
+            }
+        }
         if (reasons.isEmpty()) reasons.add("Các phần đã đo không phát hiện lỗi");
         Comparator.Verdict verdict = Comparator.overall(verdicts);
         List<String> confidence = List.of(
@@ -259,7 +269,11 @@ public final class ReportExporter {
     public String summaryLine(String sessionId) throws SQLException {
         var s = require(sessionId);
         var a = evaluator.evaluate(repository.trials(sessionId), repository.evidence(sessionId));
-        Conclusion c = conclude(s, a, repository.errorGroups(sessionId).size(), s.statsJson());
+        var meta = repository.meta(sessionId);
+        var outcome = gates.evaluate(a.overall(), meta.handlerP99Nanos(), meta.baselineMspt(),
+                meta.meanMspt(), "completed".equals(s.status()) && s.dropped() == 0 && s.writeErrors() == 0,
+                a.warnings().isEmpty());
+        Conclusion c = conclude(s, a, repository.errorGroups(sessionId).size(), s.statsJson(), outcome);
         return "PluginVerifier: **" + c.text() + "** " + s.plugin() + " " + (s.targetVersion() == null ? "" : s.targetVersion())
                 + " (phiên " + s.id() + ")\n" + String.join("; ", c.reasons())
                 + "\nMẫu: " + a.trials() + " · " + String.join(" · ", c.confidence());
