@@ -84,6 +84,7 @@ class CoreTest {
                         "GUI probe not configured", "No test evidence"));
                 assertTrue(pipeline.flush(5000));
             }
+            repository.setStatus("s1", "completed");
             Evaluator evaluator = new Evaluator(Map.of(), 1000, 3000, 1);
             var files = new ReportExporter(repository, evaluator, dir.resolve("reports"))
                     .export("s1", Set.of("json"), null, List.of());
