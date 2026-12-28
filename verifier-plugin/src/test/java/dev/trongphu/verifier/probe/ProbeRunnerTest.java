@@ -6,6 +6,15 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 class ProbeRunnerTest {
     @Test
+    void packetPerturbationInvalidatesAntiCheatTrial() {
+        assertEquals(false, ProbeRunner.packetFlowComplete(0, 0, 0, 0));
+        assertEquals(false, ProbeRunner.packetFlowComplete(10, 4, 11, 4),
+                "a new dropped movement packet invalidates the labeled trial");
+        assertEquals(false, ProbeRunner.packetFlowComplete(10, 4, 10, 5),
+                "a reordered movement packet invalidates the labeled trial");
+    }
+
+    @Test
     void protectionRequiresBothNoChangeAndTargetCancellationEvidence() {
         assertEquals("INSUFFICIENT", ProbeRunner.protectionStatus(false, false),
                 "unchanged blocks alone do not prove the plugin protected anything");
