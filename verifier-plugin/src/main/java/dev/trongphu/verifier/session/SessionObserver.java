@@ -2,6 +2,7 @@ package dev.trongphu.verifier.session;
 
 import dev.trongphu.verifier.api.v3.ReactionType;
 import dev.trongphu.verifier.hook.ListenerHooks;
+import org.bukkit.Location;
 import org.bukkit.entity.Player;
 import org.bukkit.event.Cancellable;
 import org.bukkit.event.Event;
@@ -9,11 +10,13 @@ import org.bukkit.event.block.BlockBreakEvent;
 import org.bukkit.event.block.BlockPlaceEvent;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.event.entity.EntityEvent;
+import org.bukkit.event.entity.EntityExplodeEvent;
 import org.bukkit.event.inventory.InventoryInteractEvent;
 import org.bukkit.event.player.PlayerDropItemEvent;
 import org.bukkit.event.player.PlayerEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.event.player.PlayerMoveEvent;
+import org.bukkit.event.player.PlayerBucketEmptyEvent;
 import org.bukkit.inventory.ItemStack;
 
 /**
@@ -43,6 +46,14 @@ final class SessionObserver implements ListenerHooks.Observer {
         return null;
     }
 
+    private static Location location(Event event) {
+        if (event instanceof BlockBreakEvent e) return e.getBlock().getLocation();
+        if (event instanceof BlockPlaceEvent e) return e.getBlockPlaced().getLocation();
+        if (event instanceof PlayerBucketEmptyEvent e) return e.getBlock().getLocation();
+        if (event instanceof EntityExplodeEvent e) return e.getLocation();
+        return null;
+    }
+
     @Override
     public Object before(ListenerHooks.TimedListener listener, Event event) {
         if (!manager.settings().probes().stateLeak() || !(event instanceof Cancellable)
@@ -67,7 +78,7 @@ final class SessionObserver implements ListenerHooks.Observer {
     public void after(ListenerHooks.TimedListener listener, Event event, Object token, long nanos,
                       boolean wasCancelled, boolean isCancelled) {
         session.handlerTotal.record(nanos, wasCancelled, isCancelled);
-        if (!wasCancelled && isCancelled) session.recordCancellation(event.getEventName());
+        if (!wasCancelled && isCancelled) session.recordCancellation(event.getEventName(), location(event));
         Player player = actor(event);
         if (player == null) return;
         boolean pending = session.tracker.pending(player.getUniqueId());
