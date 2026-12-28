@@ -367,12 +367,15 @@ public final class ProbeRunner {
                 String label = m.cheats().contains(profile) ? "cheat:" + profile : "legit";
                 for (int i = 0; i < team.size(); i++) bots.place(team.get(i), profile, i, 0, true);
                 for (BotManager.Bot b : team) manager.startLabel(b.id, b.name, label, "bot:" + profile, round);
+                boolean completed = false;
                 try {
                     all(team, b -> bots.request("profile", b.name, m.seconds() + 30, "name", profile,
                             "seconds", m.seconds(), "intensity", m.intensity()));
                     BotManager.sleep(1000);
+                    completed = true;
                 } finally {
-                    team.forEach(b -> manager.unlabel(b.id));
+                    if (completed) team.forEach(b -> manager.unlabel(b.id));
+                    else team.forEach(b -> manager.discardLabel(b.id));
                 }
             }
         }
