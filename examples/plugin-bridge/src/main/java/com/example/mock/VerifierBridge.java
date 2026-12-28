@@ -12,7 +12,7 @@ import org.bukkit.plugin.Plugin;
 import java.util.UUID;
 
 /**
- * Ví dụ giả lập, không gắn với plugin cụ thể nào. Đây là lớp DUY NHẤT được chạm tới API của PluginVerifier,
+ * Ví dụ giả lập, không gắn với plugin cụ thể nào. Đây là lớp DUY NHẤT được chạm tới API của AetherisVerifier,
  * và chỉ tạo khi PluginVerifier đã bật:
  *
  *   if (getServer().getPluginManager().isPluginEnabled("PluginVerifier")) bridge = VerifierBridge.create(this);
