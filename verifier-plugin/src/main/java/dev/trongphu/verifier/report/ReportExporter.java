@@ -229,7 +229,7 @@ public final class ReportExporter {
                     ? "Chỉ có số liệu thời gian listener; chưa có probe chức năng hoặc lượt gắn nhãn hoàn chỉnh"
                     : "Chưa có probe chức năng hoặc lượt gắn nhãn hoàn chỉnh");
         }
-        if (!a.warnings().isEmpty()) {
+        if (a.trials() > 0 && !a.warnings().isEmpty()) {
             verdicts.add(Comparator.Verdict.INSUFFICIENT);
             reasons.addAll(a.warnings());
         }
