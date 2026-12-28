@@ -70,8 +70,9 @@ class CoreTest {
     @Test
     void accuracyGateCannotPassBelowSampleMinimum() {
         Evaluator evaluator = new Evaluator(Map.of(), 1000, 3000, 2);
-        var accuracy = evaluator.evaluate(List.of(trial("a", "cheat:fly", 0), trial("b", "legit", 0)), List.of());
-        var gates = new dev.trongphu.verifier.eval.Gates(1.0, 0.0, -1, -1);
+        var accuracy = evaluator.evaluate(List.of(trial("a", "cheat:fly", 0), trial("b", "legit", 0)),
+                List.of(flag("b", "Fly", 500, false)));
+        var gates = new dev.trongphu.verifier.eval.Gates(0.0, 0.9, -1, -1);
         var outcome = gates.evaluate(accuracy.overall(), 0, -1, -1, true, accuracy.warnings().isEmpty());
         assertEquals(dev.trongphu.verifier.eval.Comparator.Verdict.INSUFFICIENT, outcome.verdict());
         assertTrue(outcome.checks().stream().anyMatch(c -> c.gate().equals("accuracy-samples")
