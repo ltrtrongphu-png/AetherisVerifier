@@ -135,13 +135,23 @@ public final class ProbeRunner {
                 continue;
             }
             Map<String, Integer> before = on(bot, () -> Snapshots.items(bot.player));
-            bots.request("gui", bot.name, 60, "seed", 1);
-            BotManager.sleep(1500);
+            JsonObject stress = bots.request("gui", bot.name, 60);
+            int attempted = stress.has("attempted") ? stress.get("attempted").getAsInt() : 0;
+            int completed = stress.has("completed") ? stress.get("completed").getAsInt() : 0;
+            int failed = stress.has("failed") ? stress.get("failed").getAsInt() : 0;
+            int skipped = stress.has("skipped") ? stress.get("skipped").getAsInt() : 7;
+            BotManager.sleep(500);
             Map<String, Integer> after = on(bot, () -> Snapshots.items(bot.player));
+            if (attempted < 7) {
+                report(session, "gui", "INSUFFICIENT", "GUI đóng trước khi chạy đủ 7 thao tác · " + command,
+                        "đã thử " + attempted + "/7, bỏ qua " + skipped);
+                continue;
+            }
             var result = Invariants.check(new Invariants.State(Map.of(), before), new Invariants.State(Map.of(), after),
                     List.of("no-item-gain")).getFirst();
-            report(session, "gui", result.status().equals("PASS") ? "PASS" : "WARN",
-                    "Double-click, click ngoài, shift-click, phím số, đóng giữa chừng · " + command, result.detail());
+            String status = failed > 0 || !result.status().equals("PASS") ? "WARN" : "PASS";
+            report(session, "gui", status, "GUI click stress · " + command,
+                    "hoàn tất " + completed + "/7, lỗi " + failed + ", bỏ qua " + skipped + "; " + result.detail());
         }
     }
 
