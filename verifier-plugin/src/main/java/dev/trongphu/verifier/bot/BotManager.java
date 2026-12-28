@@ -80,7 +80,9 @@ public final class BotManager {
 
     public List<String> problems() {
         Settings.Bots s = settings();
-        List<String> problems = SafetyGuard.check(s.enabled(), s.testServer(), Bukkit.getIp(), Bukkit.getOnlineMode());
+        String ip = await(manager.schedulers().globalGet(Bukkit::getIp), 10);
+        boolean onlineMode = await(manager.schedulers().globalGet(Bukkit::getOnlineMode), 10);
+        List<String> problems = SafetyGuard.check(s.enabled(), s.testServer(), ip, onlineMode);
         if (manager.schedulers().folia() && s.foliaWorld().isEmpty()) {
             problems.add("Folia không tạo được world lúc chạy: tạo sẵn world test và ghi tên vào bots.folia-world");
         }
@@ -121,8 +123,10 @@ public final class BotManager {
                 .redirectErrorStream(true).redirectOutput(dir.resolve("bot.log").toFile());
         builder.environment().put("PV_PORT", String.valueOf(server.port()));
         builder.environment().put("PV_TOKEN", server.token());
-        builder.environment().put("PV_SERVER_PORT", String.valueOf(Bukkit.getPort()));
-        builder.environment().put("PV_VERSION", Bukkit.getMinecraftVersion());
+        int serverPort = await(manager.schedulers().globalGet(Bukkit::getPort), 10);
+        String minecraftVersion = await(manager.schedulers().globalGet(Bukkit::getMinecraftVersion), 10);
+        builder.environment().put("PV_SERVER_PORT", String.valueOf(serverPort));
+        builder.environment().put("PV_VERSION", minecraftVersion);
         try {
             process = builder.start();
             await(server.ready(), 20);
@@ -269,7 +273,7 @@ public final class BotManager {
     private World createWorld() {
         if (world != null) return world;
         if (manager.schedulers().folia()) {
-            world = Bukkit.getWorld(settings().foliaWorld());
+            world = await(manager.schedulers().globalGet(() -> Bukkit.getWorld(settings().foliaWorld())), 10);
             if (world == null) throw new IllegalStateException("Không có world " + settings().foliaWorld());
             return world;
         }
@@ -289,7 +293,7 @@ public final class BotManager {
     /** Builds the terrain a profile needs, then puts the bot on it. On Folia the premade world is used as is. */
     public void place(Bot bot, String profile, int lane, double forward, boolean protect) {
         World w = world();
-        Location spawn = w.getSpawnLocation();
+        Location spawn = await(manager.schedulers().globalGet(w::getSpawnLocation), 10);
         int y = spawn.getBlockY(), x = spawn.getBlockX() + lane * 4, z = spawn.getBlockZ() + 8;
         if (ownWorld) {
             Material floor = switch (profile) {
