@@ -149,8 +149,8 @@ public final class Evaluator {
 
         List<String> warnings = new ArrayList<>();
         int cheatN = overall.tp + overall.fn, legitN = overall.fp + overall.tn;
-        if (used > 0 && cheatN < minSamples) warnings.add("Ít mẫu cheat: " + cheatN + "/" + minSamples);
-        if (used > 0 && legitN < minSamples) warnings.add("Ít mẫu legit: " + legitN + "/" + minSamples);
+        if (cheatN < minSamples) warnings.add("Ít mẫu cheat: " + cheatN + "/" + minSamples);
+        if (legitN < minSamples) warnings.add("Ít mẫu legit: " + legitN + "/" + minSamples);
 
         Collections.sort(firstFlags);
         FirstFlag timing = firstFlags.isEmpty() ? new FirstFlag(0, null, null)
