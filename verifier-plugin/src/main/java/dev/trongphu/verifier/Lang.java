@@ -17,7 +17,7 @@ import java.nio.file.Path;
 import java.util.HashMap;
 import java.util.Map;
 
-/** Message table. {0}, {1}... are replaced by arguments; a file in plugins/PluginVerifier/lang overrides keys. */
+/** Message table. {0}, {1}... are replaced by arguments; a file in plugins/AetherisVerifier/lang overrides keys. */
 public final class Lang {
     private static volatile Map<String, String> table = Map.of();
 
@@ -35,7 +35,7 @@ public final class Lang {
                 }
             }
         } catch (IOException | RuntimeException e) {
-            java.util.logging.Logger.getLogger("PluginVerifier").warning("Lang " + code + ": " + e.getMessage());
+            java.util.logging.Logger.getLogger("AetherisVerifier").warning("Lang " + code + ": " + e.getMessage());
         }
         table = map;
     }
@@ -57,6 +57,6 @@ public final class Lang {
     }
 
     public static Component line(TextColor color, String text) {
-        return Component.text("[Verifier] ", NamedTextColor.AQUA).append(Component.text(text, color));
+        return Component.text("[AetherisVerifier] ", NamedTextColor.AQUA).append(Component.text(text, color));
     }
 }
