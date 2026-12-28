@@ -383,7 +383,7 @@ public final class ProbeRunner {
                         dropped += Math.max(0, after[0] - before[0]);
                         reordered += Math.max(0, after[1] - before[1]);
                     }
-                    if (dropped > 0 || reordered > 0) {
+                    if (!packetFlowComplete(0, 0, dropped, reordered)) {
                         report(session, "anticheat", "INSUFFICIENT",
                                 Lang.t("finding.anticheat-network-incomplete.title", profile),
                                 Lang.t("finding.anticheat-network-incomplete.detail", dropped, reordered));
@@ -397,6 +397,11 @@ public final class ProbeRunner {
             }
         }
         report(session, "anticheat", "INFO", "Đã chạy ma trận hành vi", "Xem confusion matrix, độ trễ và danh sách không phản ứng");
+    }
+
+    static boolean packetFlowComplete(long droppedBefore, long reorderedBefore,
+                                      long droppedAfter, long reorderedAfter) {
+        return droppedAfter <= droppedBefore && reorderedAfter <= reorderedBefore;
     }
 
     private Map<String, long[]> networkStats(List<BotManager.Bot> team) {
