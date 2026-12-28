@@ -430,11 +430,25 @@ public final class SessionManager {
      * disappear from the denominator and make the remaining measurements look complete.
      */
     public void botDisconnected(UUID player, String name, String reason) {
+        disconnectLabel(player, name, reason, true);
+    }
+
+    /** PlayerQuitEvent may arrive before Mineflayer's socket "left" event. */
+    public void playerDisconnected(UUID player, String name, String reason) {
+        Label active = labels.get(player);
+        boolean bot = active != null && active.scenario() != null
+                && active.scenario().startsWith(Evaluator.BOT_PREFIX);
+        disconnectLabel(player, name, reason, bot);
+    }
+
+    private void disconnectLabel(UUID player, String name, String reason, boolean bot) {
         Label active = labels.get(player);
         if (active != null) {
-            String detail = Lang.t("finding.bot-disconnected.detail", name, active.label(), cut(reason));
-            sessions.values().forEach(session -> finding(session, "bot", "INSUFFICIENT",
-                    Lang.t("finding.bot-disconnected.title"), detail));
+            String title = Lang.t(bot ? "finding.bot-disconnected.title" : "finding.player-disconnected.title");
+            String detail = Lang.t(bot ? "finding.bot-disconnected.detail" : "finding.player-disconnected.detail",
+                    name, active.label(), cut(reason));
+            sessions.values().forEach(session -> finding(session, bot ? "bot" : "trial", "INSUFFICIENT",
+                    title, detail));
         }
         discardLabel(player);
     }
