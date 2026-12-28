@@ -1,7 +1,7 @@
 package dev.trongphu.verifier.gui;
 
 import dev.trongphu.verifier.Lang;
-import dev.trongphu.verifier.PluginVerifierPlugin;
+import dev.trongphu.verifier.AetherisVerifierPlugin;
 import dev.trongphu.verifier.bot.AutoTestPlan;
 import dev.trongphu.verifier.bot.TestRunner;
 import dev.trongphu.verifier.scenario.ScenarioRunner;
@@ -61,7 +61,7 @@ public final class Gui implements Listener {
         }
     }
 
-    private final PluginVerifierPlugin plugin;
+    private final AetherisVerifierPlugin plugin;
     private final SessionManager manager;
     private final ScenarioRunner scenarios;
     private final TestRunner tests;
