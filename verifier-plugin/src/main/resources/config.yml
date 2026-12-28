@@ -70,7 +70,7 @@ bots:
   max-bots: 10           # đặt 100 để chạy đủ 100 bot
   ramp-ms: 250           # giãn cách giữa hai lần bot vào server
   allow-op: false        # cho phép /verify bot grant <..> op (tự thu hồi sau ttl)
-  node-command: node     # Node.js 22+; chạy "npm ci" trong plugins/PluginVerifier/bots
+  node-command: node     # Node.js 22+; chạy "npm ci" trong plugins/AetherisVerifier/bots
   stop-below-tps: 15
   folia-world: ""        # Folia: tên world test tạo sẵn
   soak-minutes: 120
