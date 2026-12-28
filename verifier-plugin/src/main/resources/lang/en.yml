@@ -113,3 +113,5 @@
 "finding.gui-incomplete.detail": "Attempted {0}/7 actions; skipped {1}."
 "finding.gui-stress.title": "GUI click stress · {0}"
 "finding.gui-stress.detail": "Completed {0}/7, failed {1}, skipped {2}; {3}"
+"finding.protection-unproven.title": "Protection result is unproven · {0}"
+"finding.protection-unproven.detail": "No block changed and no cancellation by the target plugin was observed for {0}; the action may not have reached the server."
