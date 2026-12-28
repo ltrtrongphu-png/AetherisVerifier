@@ -43,8 +43,8 @@ jobs:
       - name: Upload JAR
         uses: actions/upload-artifact@v7
         with:
-          name: PluginVerifier-${{ matrix.paper-api }}
-          path: verifier-plugin/build/libs/PluginVerifier-*.jar
+          name: AetherisVerifier-${{ matrix.paper-api }}
+          path: verifier-plugin/build/libs/AetherisVerifier-*.jar
           if-no-files-found: error
 
       - name: Upload test report
