@@ -172,6 +172,8 @@ class FlowTest {
         var evidence = repo.evidence(ids.getFirst());
         assertTrue(repo.findings(ids.getFirst()).stream().anyMatch(f -> f.status().equals("INSUFFICIENT")
                 && f.title().contains("Bot rời")), "bot disconnect must invalidate the run");
+        assertEquals(1, repo.info(ids.getFirst()).trials(),
+                "a bot disconnected mid-trial must not be recorded as an additional completed sample");
         assertTrue(repo.findings(ids.getFirst()).stream().anyMatch(f -> f.status().equals("INSUFFICIENT")
                 && f.title().contains("PacketEvents")), "missing packet capture must be explicit");
         assertEquals("unknown", evidence.getFirst().check());
