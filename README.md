@@ -38,7 +38,7 @@ climb look dig place use attack open mount drive dismount drop elytra respawn wa
 2. `/verify test fly-basic Steve` (hoặc gắn nhãn tay). Kịch bản ở `scenarios.yml`.
 3. `/verify export <id>`
 
-Một cửa sổ nhãn là một mẫu. Dưới `evaluation.min-samples` mẫu mỗi nhãn thì có cảnh báo. Khoảng tin cậy là Wilson 95%.
+Một cửa sổ nhãn là một mẫu. Mỗi loại cheat được tính riêng và tập mẫu legit cũng phải đạt `evaluation.min-samples`; dưới ngưỡng thì kết quả là `INSUFFICIENT`, không phải PASS/FAIL kết luận. Khoảng tin cậy là Wilson 95%.
 
 ## Tích hợp AntiCheat
 Xem `examples/plugin-bridge/`. Plugin không dùng API thì khai `event-hooks` trong config.
@@ -73,6 +73,7 @@ Quyền tạm luôn được thu hồi khi suite kết thúc.
 
 ## Mới trong 3.1.0 — độ tin cậy báo cáo
 - Probe `INSUFFICIENT` được đưa vào kết luận; phiên chưa hoàn tất, thiếu packet capture, thiếu mẫu theo từng loại cheat hoặc dữ liệu rớt không được PASS.
+- Chỉ đo thời gian listener mà chưa chạy probe chức năng hoặc lượt gắn nhãn hoàn chỉnh sẽ cho kết luận `INSUFFICIENT`; gate FPR/recall không kết luận PASS/FAIL khi dưới ngưỡng mẫu.
 - Chỉ `causal` và `reported` được tính vào latency xác minh; `inferred` và log-only vẫn lưu để xem xét nhưng không chứng minh phản ứng.
 - Bot rời giữa lượt gắn nhãn làm lượt đó bị loại và tạo finding `INSUFFICIENT`.
 - Các truy cập server-global, world và command map trong đường probe/bot được đưa qua global scheduler; thao tác block tiếp tục chạy trên region scheduler, player qua entity scheduler.
