@@ -45,6 +45,7 @@ test('mất gói chỉ áp dụng cho gói di chuyển, đảo thứ tự không
   lossy('look', {});
   lossy('position', {});
   assert.deepStrictEqual(sent, ['keep_alive', 'position', 'look']);
+  assert.deepStrictEqual(lossy.stats, { dropped: 1, reordered: 1 });
 });
 
 test('GUI stress reports attempted, completed and failed clicks', async () => {
