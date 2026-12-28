@@ -75,6 +75,8 @@ Quyền tạm luôn được thu hồi khi suite kết thúc.
 - Probe `INSUFFICIENT` được đưa vào kết luận; phiên chưa hoàn tất, thiếu packet capture, thiếu mẫu theo từng loại cheat hoặc dữ liệu rớt không được PASS.
 - Chỉ `causal` và `reported` được tính vào latency xác minh; `inferred` và log-only vẫn lưu để xem xét nhưng không chứng minh phản ứng.
 - Bot rời giữa lượt gắn nhãn làm lượt đó bị loại và tạo finding `INSUFFICIENT`.
+- Các truy cập server-global, world và command map trong đường probe/bot được đưa qua global scheduler; thao tác block tiếp tục chạy trên region scheduler, player qua entity scheduler.
+- Finding mới có bản dịch tiếng Việt và tiếng Anh.
 - GUI stress báo số thao tác đã thử/thành công/lỗi/bỏ qua; không chạy đủ bảy thao tác thì không PASS.
 - CI build matrix Paper API 1.21.4 và 1.21.11; test Node 22.
 
