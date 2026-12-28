@@ -60,10 +60,12 @@ public final class Session {
     public ErrorCollector errors() { return errors; }
     void recordCancellation(String event, org.bukkit.Location location) {
         cancelledEvents.computeIfAbsent(event, k -> new LongAdder()).increment();
-        if (location != null) {
-            String key = event + "|" + location.getBlockX() + "," + location.getBlockY() + "," + location.getBlockZ();
-            cancelledEventLocations.computeIfAbsent(key, k -> new LongAdder()).increment();
-        }
+        if (location != null) cancelledEventLocations.computeIfAbsent(cancellationKey(event, location),
+                k -> new LongAdder()).increment();
+    }
+    private static String cancellationKey(String event, org.bukkit.Location location) {
+        String world = location.getWorld() == null ? "" : location.getWorld().getUID().toString();
+        return event + "|" + world + "|" + location.getBlockX() + "," + location.getBlockY() + "," + location.getBlockZ();
     }
     public long cancelledEvents(String event) {
         LongAdder count = cancelledEvents.get(event);
@@ -71,8 +73,7 @@ public final class Session {
     }
     public long cancelledEvents(String event, org.bukkit.Location location) {
         if (location == null) return 0;
-        String key = event + "|" + location.getBlockX() + "," + location.getBlockY() + "," + location.getBlockZ();
-        LongAdder count = cancelledEventLocations.get(key);
+        LongAdder count = cancelledEventLocations.get(cancellationKey(event, location));
         return count == null ? 0 : count.sum();
     }
     public String adapters() {
