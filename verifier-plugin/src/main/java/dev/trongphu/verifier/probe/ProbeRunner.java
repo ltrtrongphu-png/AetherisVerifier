@@ -157,10 +157,10 @@ public final class ProbeRunner {
 
     // ---- permission
 
-    static List<Command> commandsOf(Plugin target) {
-        return Bukkit.getCommandMap().getKnownCommands().values().stream()
+    List<Command> commandsOf(Plugin target) {
+        return BotManager.await(manager.schedulers().globalGet(() -> Bukkit.getCommandMap().getKnownCommands().values().stream()
                 .filter(c -> c instanceof PluginIdentifiableCommand p && p.getPlugin() == target)
-                .distinct().limit(MAX_COMMANDS).toList();
+                .distinct().limit(MAX_COMMANDS).toList()), 10);
     }
 
     private void permission(Session session, BotManager.Bot bot) {
@@ -226,7 +226,7 @@ public final class ProbeRunner {
             report(session, "protection", "INSUFFICIENT", "Chưa khai báo probes.protection (world, min, max)", "");
             return;
         }
-        World world = Bukkit.getWorld(p.regionWorld());
+        World world = BotManager.await(manager.schedulers().globalGet(() -> Bukkit.getWorld(p.regionWorld())), 10);
         if (world == null) {
             report(session, "protection", "INSUFFICIENT", "Không có world " + p.regionWorld(), "");
             return;
