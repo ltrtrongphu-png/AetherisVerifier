@@ -32,6 +32,14 @@ class SessionObserverTest {
     }
 
     @Test
+    void cancellationEvidenceIsScopedToBlockCoordinates() {
+        Session session = new Session("s1", plugin());
+        session.recordCancellation("BlockBreakEvent", new org.bukkit.Location(null, 10.2, 64, -4.8));
+        assertEquals(1, session.cancelledEvents("BlockBreakEvent", new org.bukkit.Location(null, 10, 64, -5)));
+        assertEquals(0, session.cancelledEvents("BlockBreakEvent", new org.bukkit.Location(null, 11, 64, -5)));
+    }
+
+    @Test
     void onlyNewTargetHandlerCancellationTransitionsAreCounted() {
         Session session = new Session("s1", plugin());
         SessionObserver observer = new SessionObserver(null, session);
