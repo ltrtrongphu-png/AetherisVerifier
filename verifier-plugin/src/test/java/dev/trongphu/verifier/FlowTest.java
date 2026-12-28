@@ -1,5 +1,6 @@
 package dev.trongphu.verifier;
 
+import dev.trongphu.verifier.Lang;
 import dev.trongphu.verifier.api.ActionTaken;
 import dev.trongphu.verifier.api.ActionType;
 import dev.trongphu.verifier.api.Flag;
@@ -104,6 +105,7 @@ class FlowTest {
     @Test
     void connectFlagLabelDisconnectExportCompare(@TempDir Path dir) throws Exception {
         try {
+            Lang.load("vi", null);
             installServer();
         } catch (Throwable unavailable) {
             org.junit.jupiter.api.Assumptions.abort("Không dựng được server giả: " + unavailable);
