@@ -130,7 +130,8 @@ public final class ReportExporter {
         report.put("unanswered", trials.stream().filter(t -> !t.label().equals(Evaluator.LEGIT)
                 && evidence.stream().noneMatch(e -> e.playerId().equals(t.playerId()) && e.time() >= t.start()
                 && e.time() <= t.end() + 1000)
-                && reactions.stream().noneMatch(r -> !r.attribution().equals("inferred") && r.playerId().equals(t.playerId()) && r.time() >= t.start()
+                && reactions.stream().noneMatch(r -> ("causal".equals(r.attribution()) || "reported".equals(r.attribution()))
+                && r.playerId().equals(t.playerId()) && r.time() >= t.start()
                 && r.time() <= t.end() + 1000)).toList());
         report.put("findings", findings);
         report.put("gates", outcome);
