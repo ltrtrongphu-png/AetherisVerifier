@@ -1,7 +1,13 @@
 # 2.0.0 -> 3.0.0
 
+## Đổi tên PluginVerifier → AetherisVerifier
+- Plugin metadata và JAR đổi sang `AetherisVerifier`; class entrypoint là `AetherisVerifierPlugin`.
+- Khi bật lần đầu, thư mục `plugins/PluginVerifier` được chuyển sang `plugins/AetherisVerifier` bằng thao tác move, không thay đổi nội dung database/config.
+- Nếu thư mục đích đã có dữ liệu, plugin dừng và giữ nguyên cả hai thư mục để người quản trị hợp nhất thủ công.
+- Lệnh `/verify`, permission `pluginverifier.*`, package API `dev.trongphu.verifier`, VerifierApi v1/V3 và schema dữ liệu được giữ nguyên.
+
 ## Nâng cấp
-1. Sao lưu `plugins/PluginVerifier/`, thay JAR, khởi động. Database tự sao lưu rồi lên `user_version` 3;
+1. Sao lưu `plugins/AetherisVerifier/`, thay JAR, khởi động. Database tự sao lưu rồi lên `user_version` 3;
    `config.yml` được thêm khoá mới, giá trị cũ giữ nguyên.
 2. Chạy lại `npm ci` trong `plugins/PluginVerifier/bots`.
 
@@ -28,7 +34,7 @@
 | `report/ReportExporter`, `report.html` | JSON v3, JUnit, gates, timeline, p50/p95/p99 |
 | `scan/StaticScanner`, `rules.yml` | risk score, entry point, `--deep`, quy tắc mới |
 | `bot/BotManager`, `bot.js`, `lib.js` | 100 bot, ramp, packet, mạng, ghi/phát, OP có hạn, 1.21~1.21.11 |
-| `command/VerifyCommand`, `PluginVerifierPlugin`, `sched/Schedulers`, `model/Entry`, `adapter/BukkitEventAdapter`, `api/VerifierApiImpl`, `config.yml`, `lang/*` | nối các phần trên |
+| `command/VerifyCommand`, `AetherisVerifierPlugin`, `sched/Schedulers`, `model/Entry`, `adapter/BukkitEventAdapter`, `api/VerifierApiImpl`, `config.yml`, `lang/*` | nối các phần trên |
 
 ## Xoá / đổi tên
 `examples/anticheat-bridge` -> `examples/plugin-bridge` (mock generic).
