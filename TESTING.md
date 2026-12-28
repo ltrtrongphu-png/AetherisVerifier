@@ -42,20 +42,20 @@
 Dùng `test-server-presets/` (CHỈ server test cô lập), `bots.max-bots: 100`, cài PacketEvents.
 Làm trên Paper 1.21.4, Paper 1.21.11 và Folia. Purpur là môi trường bổ sung, chưa được xác minh.
 
-| # | Thao tác | PASS khi |
-|---|---|---|
-| A | `connect X`, `status`, `disconnect X`, `connect X`, tắt X giữa phiên | không exception; log không có "proxy chưa gỡ" |
-| B | `bot spawn 10`, rồi 50, rồi 100 (`bot stop` giữa các nấc) | không bot lỗi; TPS >= 19 khi đứng yên; dropped = 0 |
-| C | `bot packet all <từng preset>` | server không crash; packet bị từ chối có log |
-| D | `bot net default 200 20 2` rồi `bot list` | ping đo được khoảng 200 ms, không rớt |
-| E | shop mẫu CỐ Ý không đồng bộ, `bot spawn 10 economy` | báo FAIL; bản đã sửa thì PASS |
-| F | GUI mẫu cho lấy vật phẩm khi double-click, `bot spawn 1 gui` | WARN |
-| G | lệnh mẫu kiểm quyền sai, `bot spawn 1 permission` | WARN hoặc FAIL |
-| H | vùng claim + `probes.protection`, `bot spawn 1 protection` | PASS; tắt claim thì FAIL |
-| I | anticheat bất kỳ, `bot spawn 4 anticheat`, `export <id> all` | có ma trận, độ trễ, timeline |
-| J | `bot grant <bot> op --ttl-sec 30`; kill server khi còn OP, bật lại | bot không còn OP |
-| K | `bench <id>` với `gates` bật | đúng PASS/FAIL, `junit` đọc được trong CI |
-| L | `/spark profiler` trước và sau `connect` với 100 bot | ghi lại MSPT delta |
+| # | Thao tác | PASS khi | Bằng chứng hiện có |
+|---|---|---|---|
+| A | `connect X`, `status`, `disconnect X`, `connect X`, tắt X giữa phiên | không exception; listener được khôi phục | Chỉ test session/server giả; chưa chạy Paper thật |
+| B | `bot spawn 10`, rồi 50, rồi 100 (`bot stop` giữa các nấc) | không bot lỗi; TPS >= 19 khi đứng yên; dropped = 0 | Có loadtest protocol-only 10→50→100 trên flying-squid 1.21.4; chưa chạy Paper |
+| C | `bot packet all <từng preset>` | server không crash; packet bị từ chối có log | Có Node packet/schema unit tests; chưa chạy PacketEvents trên Paper |
+| D | `bot net default 200 20 2` rồi `bot list` | ping đo được khoảng 200 ms, không rớt | Chưa chạy server thật |
+| E | shop mẫu CỐ Ý không đồng bộ, `bot spawn 10 economy` | báo FAIL; bản đã sửa thì PASS | Có unit test invariants; chưa chạy bot với shop trên Paper |
+| F | GUI mẫu cho lấy vật phẩm khi double-click, `bot spawn 1 gui` | WARN | Có unit test GUI stress helper; chưa chạy GUI trên Paper |
+| G | lệnh mẫu kiểm quyền sai, `bot spawn 1 permission` | WARN hoặc FAIL | Có kiểm tra cấu hình thiếu bằng unit test; chưa chạy command probe trên Paper |
+| H | vùng claim + `probes.protection`, `bot spawn 1 protection` | PASS chỉ khi block không đổi và handler target huỷ event; nếu không chứng minh được thì INSUFFICIENT | Có unit test quy tắc PASS/FAIL/INSUFFICIENT; chưa chạy region claim trên Paper/Folia |
+| I | anticheat bất kỳ, `bot spawn 4 anticheat`, `export <id> all` | có ma trận, độ trễ, timeline; lượt bot lỗi bị loại | Có evaluator/latency unit tests; chưa chạy AntiCheat thật |
+| J | `bot grant <bot> op --ttl-sec 30`; kill server khi còn OP, bật lại | bot không còn OP | Có code journal/revoke; chưa thử crash recovery trên server thật |
+| K | `bench <id>` với `gates` bật | đúng PASS/FAIL, `junit` đọc được trong CI | Có unit tests Gates/JUnit; chưa chạy bench với session Paper thật |
+| L | `/spark profiler` trước và sau `connect` với 100 bot | ghi lại MSPT delta | Chưa chạy; MSPT không có phép đo runtime xác thực trong CI |
 
 Kiểm thử bot không cần server Paper: chạy một server giao thức offline ở localhost rồi
 `cd verifier-bots && node tools/loadtest.js <cổng> 1.21.4 10 50 100`.
