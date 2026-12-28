@@ -391,6 +391,10 @@ async function handle(m) {
       e.lossy.set(m.loss, m.reorder);
       return {};
     }
+    case 'net-stats': {
+      const stats = get(m.bot).lossy.stats;
+      return { dropped: stats.dropped, reordered: stats.reordered };
+    }
     case 'packet': return packets(m);
     case 'burst': {
       const { bot } = get(m.bot);
