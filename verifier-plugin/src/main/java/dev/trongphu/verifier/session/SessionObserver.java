@@ -67,6 +67,7 @@ final class SessionObserver implements ListenerHooks.Observer {
     public void after(ListenerHooks.TimedListener listener, Event event, Object token, long nanos,
                       boolean wasCancelled, boolean isCancelled) {
         session.handlerTotal.record(nanos, wasCancelled, isCancelled);
+        if (!wasCancelled && isCancelled) session.recordCancellation(event.getEventName());
         Player player = actor(event);
         if (player == null) return;
         boolean pending = session.tracker.pending(player.getUniqueId());
