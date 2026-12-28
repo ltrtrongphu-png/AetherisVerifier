@@ -255,7 +255,8 @@ public final class ProbeRunner {
                 case "explosion" -> "EntityExplodeEvent";
                 default -> throw new IllegalStateException(vector);
             };
-            long cancellationsBefore = session.cancelledEvents(event);
+            Location expectedEventLocation = vector.equals("explosion") ? edge.clone().add(-1, -1, 0) : edge;
+            long cancellationsBefore = session.cancelledEvents(event, expectedEventLocation);
             Map<String, String> before = blocks(world, lo, hi);
             try {
                 bots.request("boundary", bot.name, 30, "vector", vector, "x", edge.getBlockX(), "y", edge.getBlockY(),
@@ -267,7 +268,7 @@ public final class ProbeRunner {
             BotManager.sleep(vector.equals("explosion") ? 6000 : 2500);
             Map<String, String> after = blocks(world, lo, hi);
             List<String> changed = changes(before, after);
-            boolean targetCancelled = session.cancelledEvents(event) > cancellationsBefore;
+            boolean targetCancelled = session.cancelledEvents(event, expectedEventLocation) > cancellationsBefore;
             String status = protectionStatus(!changed.isEmpty(), targetCancelled);
             if (status.equals("FAIL")) {
                 report(session, "protection", status, "Vượt biên từ ngoài vào: " + vector,
