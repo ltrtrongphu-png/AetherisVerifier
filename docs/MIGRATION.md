@@ -1,4 +1,4 @@
-# 2.0.0 -> 3.0.0
+# PluginVerifier 3.0.0 → AetherisVerifier 3.1.0
 
 ## Đổi tên PluginVerifier → AetherisVerifier
 - Plugin metadata và JAR đổi sang `AetherisVerifier`; class entrypoint là `AetherisVerifierPlugin`.
