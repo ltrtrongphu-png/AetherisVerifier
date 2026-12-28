@@ -239,6 +239,12 @@ public final class SessionManager {
         });
         sessions.put(key, session);
         knownIds.add(session.id);
+        if (!context.packetsHooked()) {
+            finding(session, "packet", "INSUFFICIENT", "PacketEvents packet capture unavailable",
+                    settings.packetEvents()
+                            ? "PacketEvents is not installed, disabled, or its listener could not be registered."
+                            : "Packet capture is disabled by adapters.packetevents.");
+        }
         session.hooks.observer(new SessionObserver(this, session));
         session.hooks.wrap();
         captureLogs(session);
