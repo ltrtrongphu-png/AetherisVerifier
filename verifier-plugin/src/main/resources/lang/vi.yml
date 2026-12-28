@@ -100,6 +100,8 @@
 "bench.latency": "{0}: {1} lần, p50 {2} ms, p95 {3} ms (-1 = không đo)"
 "status.metrics": "Shard {0}, hàng đợi {1}, gộp {2}, packet hook: {3}, bot: {4}"
 "status.handler": "  hồ sơ {0} · handler p50/p95/p99 {1}/{2}/{3} µs"
+"finding.player-disconnected.title": "Người chơi rời server giữa lượt gắn nhãn"
+"finding.player-disconnected.detail": "Người chơi {0} ngắt kết nối trong lượt {1}: {2}"
 "finding.bot-disconnected.title": "Bot rời server giữa lượt gắn nhãn"
 "finding.bot-disconnected.detail": "Bot {0} ngắt kết nối trong lượt {1}: {2}"
 "finding.packet-hook-unavailable.title": "Không có PacketEvents packet capture"
