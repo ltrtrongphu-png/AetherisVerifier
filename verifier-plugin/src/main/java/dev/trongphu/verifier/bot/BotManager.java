@@ -34,7 +34,7 @@ import java.util.stream.Stream;
 
 /**
  * Owns the Node.js process, the bots and the test world. The blocking methods must be called from a
- * PluginVerifier worker thread, never from a server thread.
+ * AetherisVerifier worker thread, never from a server thread.
  */
 public final class BotManager {
     private static final String WORLD_PREFIX = "verifier_test_";
@@ -58,7 +58,7 @@ public final class BotManager {
     }
 
     private static final java.util.concurrent.ExecutorService WORKERS =
-            java.util.concurrent.Executors.newThreadPerTaskExecutor(Thread.ofVirtual().name("PluginVerifier-bot-", 0).factory());
+            java.util.concurrent.Executors.newThreadPerTaskExecutor(Thread.ofVirtual().name("AetherisVerifier-bot-", 0).factory());
 
     private final SessionManager manager;
     private final Map<String, Bot> bots = new ConcurrentHashMap<>();
@@ -547,7 +547,7 @@ public final class BotManager {
         try (Stream<Path> files = Files.walk(folder)) {
             for (Path p : files.sorted(Comparator.reverseOrder()).toList()) Files.delete(p);
         } catch (IOException e) {
-            java.util.logging.Logger.getLogger("PluginVerifier").warning("Không xoá được " + folder + ": " + e);
+            java.util.logging.Logger.getLogger("AetherisVerifier").warning("Không xoá được " + folder + ": " + e);
         }
     }
 
