@@ -231,6 +231,10 @@ public final class ReportExporter {
                     ? "Chỉ có số liệu thời gian listener; chưa có probe chức năng hoặc lượt gắn nhãn hoàn chỉnh"
                     : "Chưa có probe chức năng hoặc lượt gắn nhãn hoàn chỉnh");
         }
+        if (a.skippedShortTrials() > 0) {
+            verdicts.add(Comparator.Verdict.INSUFFICIENT);
+            reasons.add("Bỏ qua " + a.skippedShortTrials() + " lượt gắn nhãn quá ngắn; không đủ dữ liệu đánh giá");
+        }
         if (a.trials() > 0 && !a.warnings().isEmpty()) {
             verdicts.add(Comparator.Verdict.INSUFFICIENT);
             reasons.addAll(a.warnings());
