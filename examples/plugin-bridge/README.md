@@ -1,4 +1,4 @@
-# Nối plugin của bạn với PluginVerifier
+# Nối plugin của bạn với AetherisVerifier
 
 `paper-plugin.yml` của plugin:
 
