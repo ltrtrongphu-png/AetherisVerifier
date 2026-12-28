@@ -61,6 +61,10 @@ class CoreTest {
         assertEquals(2, empty.warnings().size());
         var onePerClass = evaluator.evaluate(List.of(trial("a", "cheat:fly", 0), trial("b", "legit", 0)), List.of());
         assertEquals(2, onePerClass.warnings().size());
+        var splitCategories = evaluator.evaluate(List.of(trial("f", "cheat:fly", 0),
+                trial("s", "cheat:speed", 0), trial("l1", "legit", 0), trial("l2", "legit", 0)), List.of());
+        assertTrue(splitCategories.warnings().stream().anyMatch(w -> w.contains("cheat fly: 1/2")));
+        assertTrue(splitCategories.warnings().stream().anyMatch(w -> w.contains("cheat speed: 1/2")));
     }
 
     @Test
