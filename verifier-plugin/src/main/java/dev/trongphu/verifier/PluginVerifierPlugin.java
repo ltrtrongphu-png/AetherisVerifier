@@ -79,10 +79,8 @@ public final class PluginVerifierPlugin extends JavaPlugin {
         getLifecycleManager().registerEventHandler(LifecycleEvents.COMMANDS, event ->
                 event.registrar().register(command.build(), "Kiểm chứng plugin", List.of()));
         manager.startup();
-        schedulers.global(() -> {
-            tests.bots().cleanupLeftovers();
-            tests.startSchedules();
-        });
+        schedulers.async(() -> tests.bots().cleanupLeftovers());
+        schedulers.global(tests::startSchedules);
         schedulers.asyncRepeating(manager::cleanup, 86_400);
         getLogger().info("PluginVerifier ready (" + (schedulers.folia() ? "Folia" : "Paper") + "). Không dùng /reload.");
     }
