@@ -78,6 +78,7 @@ Quyền tạm luôn được thu hồi khi suite kết thúc.
 - Các truy cập server-global, world và command map trong đường probe/bot được đưa qua global scheduler; thao tác block tiếp tục chạy trên region scheduler, player qua entity scheduler.
 - Finding mới có bản dịch tiếng Việt và tiếng Anh.
 - GUI stress báo số thao tác đã thử/thành công/lỗi/bỏ qua; không chạy đủ bảy thao tác thì không PASS.
+- Protection chỉ PASS khi block không đổi **và** listener của plugin đích thực sự huỷ event tương ứng; không thay đổi block đơn thuần không còn được coi là bằng chứng.
 - CI build matrix Paper API 1.21.4 và 1.21.11; test Node 22.
 
 ## Mới trong 3.0
