@@ -268,17 +268,23 @@ public final class ProbeRunner {
             Map<String, String> after = blocks(world, lo, hi);
             List<String> changed = changes(before, after);
             boolean targetCancelled = session.cancelledEvents(event) > cancellationsBefore;
-            if (!changed.isEmpty()) {
-                report(session, "protection", "FAIL", "Vượt biên từ ngoài vào: " + vector,
+            String status = protectionStatus(!changed.isEmpty(), targetCancelled);
+            if (status.equals("FAIL")) {
+                report(session, "protection", status, "Vượt biên từ ngoài vào: " + vector,
                         changed.size() + " block đổi: " + changed.stream().limit(5).collect(Collectors.joining("; ")));
-            } else if (targetCancelled) {
-                report(session, "protection", "PASS", "Vượt biên từ ngoài vào: " + vector,
+            } else if (status.equals("PASS")) {
+                report(session, "protection", status, "Vượt biên từ ngoài vào: " + vector,
                         "Plugin đích đã huỷ " + event + "; không block nào đổi.");
             } else {
-                report(session, "protection", "INSUFFICIENT", Lang.t("finding.protection-unproven.title", vector),
+                report(session, "protection", status, Lang.t("finding.protection-unproven.title", vector),
                         Lang.t("finding.protection-unproven.detail", event));
             }
         }
+    }
+
+    static String protectionStatus(boolean blockChanged, boolean targetCancelled) {
+        if (blockChanged) return "FAIL";
+        return targetCancelled ? "PASS" : "INSUFFICIENT";
     }
 
     static List<String> changes(Map<String, String> before, Map<String, String> after) {
