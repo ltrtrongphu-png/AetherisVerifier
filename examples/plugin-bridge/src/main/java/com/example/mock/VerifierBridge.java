@@ -13,9 +13,9 @@ import java.util.UUID;
 
 /**
  * Ví dụ giả lập, không gắn với plugin cụ thể nào. Đây là lớp DUY NHẤT được chạm tới API của AetherisVerifier,
- * và chỉ tạo khi PluginVerifier đã bật:
+ * và chỉ tạo khi AetherisVerifier đã bật:
  *
- *   if (getServer().getPluginManager().isPluginEnabled("PluginVerifier")) bridge = VerifierBridge.create(this);
+ *   if (getServer().getPluginManager().isPluginEnabled("AetherisVerifier")) bridge = VerifierBridge.create(this);
  */
 public final class VerifierBridge {
     private final Plugin owner;
@@ -43,7 +43,7 @@ public final class VerifierBridge {
         api.action(owner, new ActionTaken(flagId, player, ActionType.CANCEL, detail));
     }
 
-    /** Phản ứng PluginVerifier không tự thấy được, ví dụ lệnh console do plugin chạy. */
+    /** Phản ứng AetherisVerifier không tự thấy được, ví dụ lệnh console do plugin chạy. */
     public void ranCommand(UUID player, String command) {
         if (api instanceof VerifierApiV3 v3) v3.reaction(owner, player, ReactionType.COMMAND_EXEC, command);
     }
