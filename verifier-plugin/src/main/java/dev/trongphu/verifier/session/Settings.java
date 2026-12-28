@@ -112,8 +112,7 @@ public record Settings(String language, int ringCapacity, int batchSize, int pin
                         : List.of("no-money-gain", "no-negative", "no-item-gain"),
                 config.getStringList("probes.gui.open-commands"),
                 config.contains("probes.permission.denial-patterns")
-                        ? config.getStringList("probes.permission.denial-patterns")
-                        : List.of("(?i)permission", "(?i)unknown (or incomplete )?command", "(?i)không (có )?quyền"),
+                        ? config.getStringList("probes.permission.denial-patterns") : List.of(),
                 regionWorld, min, max,
                 (int) number(config, "probes.economy.repeats", 5, 1, 50, errors),
                 (int) number(config, "probes.combat.seconds", 10, 3, 300, errors));
