@@ -683,7 +683,8 @@ public final class TestRunner {
             }
             Map<String, String> now = new HashMap<>(old);
             for (String name : manager.settings().bots().onJarChange()) {
-                Plugin plugin = Bukkit.getPluginManager().getPlugin(name);
+                Plugin plugin = BotManager.await(manager.schedulers().globalGet(
+                        () -> Bukkit.getPluginManager().getPlugin(name)), 10);
                 if (plugin == null) continue;
                 String hash = SessionManager.sha256(SessionManager.jarOf(plugin));
                 if (hash == null) continue;
