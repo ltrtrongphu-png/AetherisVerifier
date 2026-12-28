@@ -42,7 +42,7 @@ public final class ControlServer implements AutoCloseable {
         new SecureRandom().nextBytes(random);
         this.token = HexFormat.of().formatHex(random);
         this.server = new ServerSocket(0, 4, InetAddress.getLoopbackAddress());
-        Thread thread = new Thread(this::run, "PluginVerifier-control");
+        Thread thread = new Thread(this::run, "AetherisVerifier-control");
         thread.setDaemon(true);
         thread.start();
     }
@@ -105,7 +105,7 @@ public final class ControlServer implements AutoCloseable {
                 events.accept(message);
             }
         } catch (RuntimeException e) {
-            java.util.logging.Logger.getLogger("PluginVerifier").warning("Bot gửi dữ liệu lỗi: " + e.getMessage());
+            java.util.logging.Logger.getLogger("AetherisVerifier").warning("Bot gửi dữ liệu lỗi: " + e.getMessage());
         }
     }
 
