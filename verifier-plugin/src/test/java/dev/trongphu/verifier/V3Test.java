@@ -260,6 +260,7 @@ class V3Test {
                     new Entry.Trial("s", "u1", "Bot1", "cheat:fly", 0, 5000, "bot:fly", 1),
                     new Entry.Trial("s", "u2", "Bot2", "cheat:speed", 0, 5000, "bot:speed", 1),
                     new Entry.Reaction("s", 100, 2, "u1", "Bot1", "KICK", "cheat:fly", 100, 2, "causal", "<x>", "[]"),
+                    new Entry.Reaction("s", 100, 2, "u2", "Bot2", "ALERT_CHAT", "cheat:speed", 100, 2, "log", "name in log", "[]"),
                     new Entry.Finding("s", 1, "economy", "FAIL", "dupe <b>", "a & \"b\"")));
             var files = new ReportExporter(r, new Evaluator(Map.of(), 0, 0), dir)
                     .gates(new Gates(-1, 0.5, -1, -1))
