@@ -369,13 +369,27 @@ public final class ProbeRunner {
             for (String profile : profiles) {
                 String label = m.cheats().contains(profile) ? "cheat:" + profile : "legit";
                 for (int i = 0; i < team.size(); i++) bots.place(team.get(i), profile, i, 0, true);
+                Map<String, long[]> networkBefore = networkStats(team);
                 for (BotManager.Bot b : team) manager.startLabel(b.id, b.name, label, "bot:" + profile, round);
                 boolean completed = false;
                 try {
                     all(team, b -> bots.request("profile", b.name, m.seconds() + 30, "name", profile,
                             "seconds", m.seconds(), "intensity", m.intensity()));
                     BotManager.sleep(1000);
-                    completed = true;
+                    Map<String, long[]> networkAfter = networkStats(team);
+                    long dropped = 0, reordered = 0;
+                    for (BotManager.Bot bot : team) {
+                        long[] before = networkBefore.get(bot.name), after = networkAfter.get(bot.name);
+                        dropped += Math.max(0, after[0] - before[0]);
+                        reordered += Math.max(0, after[1] - before[1]);
+                    }
+                    if (dropped > 0 || reordered > 0) {
+                        report(session, "anticheat", "INSUFFICIENT",
+                                Lang.t("finding.anticheat-network-incomplete.title", profile),
+                                Lang.t("finding.anticheat-network-incomplete.detail", dropped, reordered));
+                    } else {
+                        completed = true;
+                    }
                 } finally {
                     if (completed) team.forEach(b -> manager.unlabel(b.id));
                     else team.forEach(b -> manager.discardLabel(b.id));
@@ -383,6 +397,17 @@ public final class ProbeRunner {
             }
         }
         report(session, "anticheat", "INFO", "Đã chạy ma trận hành vi", "Xem confusion matrix, độ trễ và danh sách không phản ứng");
+    }
+
+    private Map<String, long[]> networkStats(List<BotManager.Bot> team) {
+        Map<String, long[]> result = new HashMap<>();
+        for (BotManager.Bot bot : team) {
+            JsonObject stats = bots.request("net-stats", bot.name, 10);
+            result.put(bot.name, new long[] {
+                    stats.get("dropped").getAsLong(), stats.get("reordered").getAsLong()
+            });
+        }
+        return result;
     }
 
     private static void all(List<BotManager.Bot> team, java.util.function.Consumer<BotManager.Bot> task) {
