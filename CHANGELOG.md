@@ -4,6 +4,7 @@
 - Ngưỡng mẫu áp dụng riêng cho từng loại cheat và nhóm legit.
 - Chỉ attribution `causal` và `reported` được tính vào latency/đáp ứng đã xác minh; `inferred` và log-only không được tính.
 - Bot rời trong lượt gắn nhãn làm lượt đó bị loại và tạo finding `INSUFFICIENT`.
+- Node bot trả bộ đếm movement packet bị rớt/đảo thứ tự; AntiCheat trial bị nhiễu mạng được loại khỏi mẫu và ghi `INSUFFICIENT`.
 - Server-global/world/command-map access in bot/probe paths is routed through the global scheduler; block reads remain region-scheduled and player operations entity-scheduled.
 - New reliability findings are localized in Vietnamese and English.
 - GUI stress trả số thao tác đã thử, hoàn tất, lỗi và bỏ qua; thiếu thao tác không được PASS.
