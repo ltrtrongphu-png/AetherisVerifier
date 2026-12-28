@@ -1,7 +1,7 @@
 # Kiểm thử thủ công (làm trên bản sao server test)
 
 ## Paper 1.21.4, Paper 1.21.11 và Folia (chạy riêng từng môi trường)
-1. Sao lưu `plugins/PluginVerifier/`. Khởi động với database 1.0.0: console không lỗi, có file `v1-backup`,
+1. Sao lưu `plugins/AetherisVerifier/`. Khởi động với database 1.0.0: console không lỗi, có file `v1-backup`,
    `config.yml` có khoá mới và giá trị cũ giữ nguyên.
 2. `connect` một plugin, dùng tính năng của nó (phải chạy như cũ), `status`, `disconnect`, kết nối lại.
 3. Tắt plugin đích giữa phiên (phiên có trạng thái `target_disabled`). Tắt server khi phiên đang mở.
@@ -11,6 +11,12 @@
 7. Hai người test cùng lúc, hai AntiCheat cùng kết nối.
 8. `gui`: thử click, kéo, shift-click, phím số, phím F: không lấy được vật phẩm.
 9. `export <id> all`, mở HTML khi không có mạng; `compare` hai phiên giống nhau không được báo hồi quy.
+
+## Đổi tên AetherisVerifier
+1. Với bản cũ, bảo đảm dữ liệu nằm trong `plugins/PluginVerifier/`, tắt server hoàn toàn rồi thay JAR.
+2. Khởi động bản mới: thư mục cũ phải được chuyển nguyên vẹn sang `plugins/AetherisVerifier/`; kiểm tra `verifier.db`, `config.yml`, `scenarios.yml`, `lang/`, `suites/` và `bots/`.
+3. Tạo tình huống cả hai thư mục đều có dữ liệu: plugin phải tự dừng và giữ nguyên cả hai, không ghi đè database.
+4. Xác nhận `/verify`, `pluginverifier.admin` và các permission con vẫn hoạt động.
 
 ## Bot
 10. Để `server-ip` trống: lệnh bot phải bị từ chối.
