@@ -172,8 +172,9 @@ public final class BotManager {
             }
             case "left" -> {
                 if (bot != null) {
-                    manager.discardLabel(bot.id);
-                    bots.remove(name);
+                    String reason = event.has("reason") ? event.get("reason").getAsString() : "connection closed";
+                    manager.botDisconnected(bot.id, bot.name, reason);
+                    bots.remove(name, bot);
                 }
             }
             case "error" -> manager.plugin().getLogger().warning("Bot: " + event.get("error").getAsString());
