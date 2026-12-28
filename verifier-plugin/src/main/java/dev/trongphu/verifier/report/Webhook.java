@@ -17,7 +17,7 @@ public final class Webhook {
     private Webhook() {}
 
     public static Thread send(String url, String content, Logger logger) {
-        Thread thread = new Thread(() -> post(url, content, logger, 2000), "PluginVerifier-webhook");
+        Thread thread = new Thread(() -> post(url, content, logger, 2000), "AetherisVerifier-webhook");
         thread.setDaemon(true);
         thread.start();
         return thread;
