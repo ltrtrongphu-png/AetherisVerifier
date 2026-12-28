@@ -67,6 +67,20 @@ class V3Test {
     }
 
     @Test
+    void pluginMetadataUsesAetherisVerifierAndPreservesLegacyPermissions() throws Exception {
+        var metadata = YamlConfiguration.loadConfiguration(new InputStreamReader(
+                V3Test.class.getResourceAsStream("/paper-plugin.yml"), StandardCharsets.UTF_8));
+        assertEquals("AetherisVerifier", metadata.getString("name"));
+        assertEquals("dev.trongphu.verifier.AetherisVerifierPlugin", metadata.getString("main"));
+        assertTrue(metadata.getBoolean("folia-supported"));
+        assertTrue(metadata.getConfigurationSection("permissions").contains("pluginverifier.admin"));
+        assertTrue(metadata.getConfigurationSection("permissions").contains("pluginverifier.view"));
+        assertTrue(metadata.getConfigurationSection("permissions").contains("pluginverifier.control"));
+        assertTrue(metadata.getConfigurationSection("permissions").contains("pluginverifier.delete"));
+        assertTrue(metadata.getConfigurationSection("permissions").contains("pluginverifier.bot"));
+    }
+
+    @Test
     void newReliabilityFindingsHaveVietnameseAndEnglishTranslations() {
         for (String language : List.of("vi", "en")) {
             Lang.load(language, null);
