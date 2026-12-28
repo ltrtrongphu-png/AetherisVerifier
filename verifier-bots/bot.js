@@ -272,26 +272,6 @@ async function packets(m) {
   return { sent: count };
 }
 
-async function guiStress(bot) {
-  const click = (slot, button, mode) => bot.clickWindow(slot, button, mode).catch(() => {});
-  const open = () => bot.currentWindow != null;
-  const steps = [
-    () => Promise.all([click(0, 0, 0), click(0, 0, 0)]),            // double-click cùng tick
-    () => click(0, 0, 6),                                           // gom stack
-    () => click(-999, 0, 0),                                        // click ngoài cửa sổ
-    () => click(0, 0, 1),                                           // shift-click
-    () => click(0, 0, 2),                                           // phím số 1
-    () => click(1, 40, 2),                                          // phím F (đổi tay phụ)
-    () => { const pending = click(1, 0, 0); if (open()) bot.closeWindow(bot.currentWindow); return pending; }
-  ];
-  for (const step of steps) {
-    if (!open()) break;
-    await Promise.race([step(), sleep(1500)]);
-    await sleep(100);
-  }
-  if (open()) bot.closeWindow(bot.currentWindow);
-}
-
 async function boundary(bot, m) {
   const inside = new Vec3(Number(m.x), Number(m.y), Number(m.z));
   const equip = async (name) => {
@@ -418,7 +398,7 @@ async function handle(m) {
       bot.chat(String(m.text).slice(0, 256));
       return {};
     }
-    case 'gui': await guiStress(get(m.bot).bot); return {};
+    case 'gui': return await lib.guiStress(get(m.bot).bot, sleep);
     case 'boundary': await boundary(get(m.bot).bot, m); return {};
     case 'record': return record(m);
     case 'replay': return replay(m);
