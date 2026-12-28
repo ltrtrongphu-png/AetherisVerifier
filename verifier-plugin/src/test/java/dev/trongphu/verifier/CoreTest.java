@@ -101,6 +101,24 @@ class CoreTest {
     }
 
     @Test
+    void failedPerformanceGateCannotLeaveReportConclusionPass(@TempDir Path dir) throws Exception {
+        try (Repository repository = new Repository(dir.resolve("failed-gate.db"))) {
+            repository.createSession("s1", "Demo", 1);
+            repository.saveMeta("s1", new Repository.Meta("", 10, 12, 1_000_000, 0));
+            repository.write(List.of(new Entry.Finding("s1", 100, "gui", "PASS",
+                    "GUI invariant", "No item duplication observed")));
+            repository.setStatus("s1", "completed");
+            var files = new ReportExporter(repository, new Evaluator(Map.of(), 1000, 3000, 1),
+                    dir.resolve("reports")).gates(new dev.trongphu.verifier.eval.Gates(-1, -1, 500, -1))
+                    .export("s1", Set.of("json"), "[{}]", List.of());
+            var json = com.google.gson.JsonParser.parseString(Files.readString(files.getFirst())).getAsJsonObject();
+            assertEquals("FAIL", json.getAsJsonObject("gates").get("verdict").getAsString());
+            assertEquals("FAIL", json.getAsJsonObject("conclusion").get("verdict").getAsString(),
+                    "the top-level conclusion must never contradict an enabled failing gate");
+        }
+    }
+
+    @Test
     void functionalProbeCanBeConcludedWithoutAntiCheatTrials(@TempDir Path dir) throws Exception {
         try (Repository repository = new Repository(dir.resolve("functional-only.db"))) {
             repository.createSession("s1", "Demo", 1);
