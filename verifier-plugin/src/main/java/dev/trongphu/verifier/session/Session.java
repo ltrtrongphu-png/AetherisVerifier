@@ -60,8 +60,13 @@ public final class Session {
     public ErrorCollector errors() { return errors; }
     void recordCancellation(String event, org.bukkit.Location location) {
         cancelledEvents.computeIfAbsent(event, k -> new LongAdder()).increment();
-        if (location != null) cancelledEventLocations.computeIfAbsent(cancellationKey(event, location),
-                k -> new LongAdder()).increment();
+        if (location != null) {
+            String key = cancellationKey(event, location);
+            // A busy server can produce unbounded distinct block coordinates; overflow only loses proof (INSUFFICIENT).
+            if (cancelledEventLocations.containsKey(key) || cancelledEventLocations.size() < 512) {
+                cancelledEventLocations.computeIfAbsent(key, k -> new LongAdder()).increment();
+            }
+        }
     }
     private static String cancellationKey(String event, org.bukkit.Location location) {
         String world = location.getWorld() == null ? "" : location.getWorld().getUID().toString();
