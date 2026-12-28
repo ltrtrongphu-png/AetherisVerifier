@@ -1,5 +1,6 @@
 package dev.trongphu.verifier;
 
+import dev.trongphu.verifier.Lang;
 import dev.trongphu.verifier.api.v3.ReactionType;
 import dev.trongphu.verifier.command.Args;
 import dev.trongphu.verifier.context.CausalTrace;
@@ -63,6 +64,21 @@ class V3Test {
                     case "getName" -> "Target";
                     default -> null;
                 });
+    }
+
+    @Test
+    void newReliabilityFindingsHaveVietnameseAndEnglishTranslations() {
+        for (String language : List.of("vi", "en")) {
+            Lang.load(language, null);
+            for (String key : List.of("finding.bot-disconnected.title", "finding.bot-disconnected.detail",
+                    "finding.packet-hook-unavailable.title", "finding.packet-hook-unavailable.detail",
+                    "finding.packet-hook-disabled.detail", "finding.gui-not-configured.title",
+                    "finding.gui-not-configured.detail", "finding.permission-patterns-missing.title",
+                    "finding.permission-patterns-missing.detail", "finding.gui-incomplete.title",
+                    "finding.gui-incomplete.detail", "finding.gui-stress.title", "finding.gui-stress.detail")) {
+                assertNotEquals(key, Lang.t(key), language + " missing " + key);
+            }
+        }
     }
 
     @Test
