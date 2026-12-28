@@ -148,8 +148,14 @@ public final class Evaluator {
         byScenario.values().forEach(Matrix::finish);
 
         List<String> warnings = new ArrayList<>();
-        int cheatN = overall.tp + overall.fn, legitN = overall.fp + overall.tn;
-        if (cheatN < minSamples) warnings.add("Ít mẫu cheat: " + cheatN + "/" + minSamples);
+        int legitN = overall.fp + overall.tn;
+        if (byCategory.isEmpty()) warnings.add("Chưa có mẫu cheat");
+        byCategory.forEach((category, matrix) -> {
+            int samples = matrix.tp + matrix.fn;
+            if (samples < minSamples) {
+                warnings.add("Ít mẫu cheat " + category + ": " + samples + "/" + minSamples);
+            }
+        });
         if (legitN < minSamples) warnings.add("Ít mẫu legit: " + legitN + "/" + minSamples);
 
         Collections.sort(firstFlags);
