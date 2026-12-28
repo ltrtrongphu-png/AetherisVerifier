@@ -100,6 +100,8 @@
 "bench.latency": "{0}: {1} times, p50 {2} ms, p95 {3} ms (-1 = not measured)"
 "status.metrics": "Shards {0}, queue {1}, coalesced {2}, packet hook: {3}, bots: {4}"
 "status.handler": "  profiles {0} · handler p50/p95/p99 {1}/{2}/{3} µs"
+"finding.player-disconnected.title": "Player disconnected during labelled trial"
+"finding.player-disconnected.detail": "Player {0} disconnected during {1}: {2}"
 "finding.bot-disconnected.title": "Bot disconnected during labelled trial"
 "finding.bot-disconnected.detail": "Bot {0} disconnected during {1}: {2}"
 "finding.packet-hook-unavailable.title": "PacketEvents packet capture unavailable"
