@@ -76,6 +76,7 @@ Quyền tạm luôn được thu hồi khi suite kết thúc.
 - Chỉ đo thời gian listener mà chưa chạy probe chức năng hoặc lượt gắn nhãn hoàn chỉnh sẽ cho kết luận `INSUFFICIENT`; gate FPR/recall không kết luận PASS/FAIL khi dưới ngưỡng mẫu.
 - Chỉ `causal` và `reported` được tính vào latency xác minh; `inferred` và log-only vẫn lưu để xem xét nhưng không chứng minh phản ứng.
 - Bot rời giữa lượt gắn nhãn làm lượt đó bị loại và tạo finding `INSUFFICIENT`.
+- Bộ đếm bot báo packet movement bị rớt/đảo thứ tự; lượt AntiCheat có packet bị rớt hoặc reorder bị loại và ghi `INSUFFICIENT`, không tính như mẫu bắt trượt.
 - Các truy cập server-global, world và command map trong đường probe/bot được đưa qua global scheduler; thao tác block tiếp tục chạy trên region scheduler, player qua entity scheduler.
 - Finding mới có bản dịch tiếng Việt và tiếng Anh.
 - GUI stress báo số thao tác đã thử/thành công/lỗi/bỏ qua; không chạy đủ bảy thao tác thì không PASS.
