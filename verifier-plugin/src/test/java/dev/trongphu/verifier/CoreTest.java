@@ -54,6 +54,46 @@ class CoreTest {
     }
 
     @Test
+    void zeroAndLowLabelCountsAreAlwaysWarnings() {
+        Evaluator evaluator = new Evaluator(Map.of(), 1000, 3000, 2);
+        var empty = evaluator.evaluate(List.of(), List.of());
+        assertEquals(2, empty.warnings().size());
+        var onePerClass = evaluator.evaluate(List.of(trial("a", "cheat:fly", 0), trial("b", "legit", 0)), List.of());
+        assertEquals(2, onePerClass.warnings().size());
+    }
+
+    @Test
+    void accuracyGateCannotPassBelowSampleMinimum() {
+        Evaluator evaluator = new Evaluator(Map.of(), 1000, 3000, 2);
+        var accuracy = evaluator.evaluate(List.of(trial("a", "cheat:fly", 0), trial("b", "legit", 0)), List.of());
+        var gates = new dev.trongphu.verifier.eval.Gates(1.0, 0.0, -1, -1);
+        var outcome = gates.evaluate(accuracy.overall(), 0, -1, -1, true, accuracy.warnings().isEmpty());
+        assertEquals(dev.trongphu.verifier.eval.Comparator.Verdict.INSUFFICIENT, outcome.verdict());
+        assertTrue(outcome.checks().stream().anyMatch(c -> c.gate().equals("accuracy-samples")
+                && c.verdict() == dev.trongphu.verifier.eval.Comparator.Verdict.INSUFFICIENT));
+    }
+
+    @Test
+    void insufficientProbePreventsReportPass(@TempDir Path dir) throws Exception {
+        try (Repository repository = new Repository(dir.resolve("insufficient.db"))) {
+            repository.createSession("s1", "Demo", 1);
+            try (EventPipeline pipeline = new EventPipeline(repository, Logger.getGlobal(), 128, 16)) {
+                pipeline.publish(trial("cheat", "cheat:fly", 0));
+                pipeline.publish(trial("legit", "legit", 0));
+                pipeline.publish(new Entry.Finding("s1", 100, "gui", "INSUFFICIENT",
+                        "GUI probe not configured", "No test evidence"));
+                assertTrue(pipeline.flush(5000));
+            }
+            Evaluator evaluator = new Evaluator(Map.of(), 1000, 3000, 1);
+            var files = new ReportExporter(repository, evaluator, dir.resolve("reports"))
+                    .export("s1", Set.of("json"), null, List.of());
+            String json = Files.readString(files.getFirst());
+            assertTrue(json.contains("\"verdict\":\"INSUFFICIENT\""), json);
+            assertTrue(json.contains("GUI probe not configured"), json);
+        }
+    }
+
+    @Test
     void ringBufferKeepsEveryItemFromManyProducers() throws InterruptedException {
         RingBuffer<Integer> ring = new RingBuffer<>(64);
         int producers = 4, each = 5_000;
