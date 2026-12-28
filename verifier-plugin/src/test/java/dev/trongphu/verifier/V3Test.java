@@ -138,8 +138,10 @@ class V3Test {
         for (long ms : new long[] {-1, 10, 20, 30, 40}) {
             r.add(new Entry.Reaction("s", 0, 0, "p", "n", "KICK", "", ms, ms < 0 ? -1 : ms / 10, "causal", "", "[]"));
         }
+        r.add(new Entry.Reaction("s", 0, 0, "p", "n", "KICK", "", 1, 1, "inferred", "", "[]"));
+        r.add(new Entry.Reaction("s", 0, 0, "p", "n", "KICK", "", 1, 1, "log", "", "[]"));
         Latency l = Latency.of(r).getFirst();
-        assertEquals(5, l.count());
+        assertEquals(5, l.count(), "inferred and log-only reactions are not verified latency samples");
         assertEquals(4, l.measured());
         assertEquals(20, l.p50Millis());
         assertEquals(40, l.p95Millis());
@@ -279,6 +281,11 @@ class V3Test {
                 V3Test.class.getResourceAsStream("/config.yml"), StandardCharsets.UTF_8));
         var clean = Settings.load(config);
         assertEquals(List.of(), clean.errors());
+        config.set("probes.permission.denial-patterns", null);
+        assertTrue(Settings.load(config).settings().probes().denialPatterns().isEmpty(),
+                "missing permission probe configuration must not be replaced with guessed defaults");
+        config.set("probes.permission.denial-patterns",
+                List.of("(?i)permission", "(?i)unknown (or incomplete )?command", "(?i)không (có )?quyền"));
         assertEquals(EventPipeline.WaitStrategy.SLEEPING, clean.settings().waitStrategy());
         config.set("pipeline.wait-strategy", "spin");
         config.set("extractors", List.of(Map.of("plugin", "X", "eventClass", "a.B", "playerPath", "getPlayer",
