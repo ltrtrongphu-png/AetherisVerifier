@@ -101,6 +101,22 @@ class CoreTest {
     }
 
     @Test
+    void skippedShortAntiCheatTrialPreventsReportPass(@TempDir Path dir) throws Exception {
+        try (Repository repository = new Repository(dir.resolve("short-trial.db"))) {
+            repository.createSession("s1", "Demo", 1);
+            repository.write(List.of(
+                    new Entry.Trial("s1", "bot-1", "PV_test", "cheat:fly", 0, 100, "bot:fly", 1),
+                    new Entry.Finding("s1", 100, "gui", "PASS", "GUI invariant", "No item duplication")));
+            repository.setStatus("s1", "completed");
+            var files = new ReportExporter(repository, new Evaluator(Map.of(), 1000, 3000, 1),
+                    dir.resolve("reports")).export("s1", Set.of("json"), null, List.of());
+            var json = com.google.gson.JsonParser.parseString(Files.readString(files.getFirst())).getAsJsonObject();
+            assertEquals("INSUFFICIENT", json.getAsJsonObject("conclusion").get("verdict").getAsString(),
+                    "a functional PASS must not hide an attempted but too-short accuracy trial");
+        }
+    }
+
+    @Test
     void failedPerformanceGateCannotLeaveReportConclusionPass(@TempDir Path dir) throws Exception {
         try (Repository repository = new Repository(dir.resolve("failed-gate.db"))) {
             repository.createSession("s1", "Demo", 1);
