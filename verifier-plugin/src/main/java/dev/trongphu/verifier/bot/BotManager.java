@@ -241,7 +241,8 @@ public final class BotManager {
             boolean op = await(manager.schedulers().entityGet(player, bot.player::isOp), 10);
             if (op) throw new IllegalStateException("Bot " + name + " đang là OP, từ chối chạy");
             bots.put(name, bot);
-            teleport(bot, target.getSpawnLocation().add(0.5, 0, 0.5));
+            Location spawn = await(manager.schedulers().globalGet(target::getSpawnLocation), 10);
+            teleport(bot, spawn.add(0.5, 0, 0.5));
             sleep(500);
             return bot;
         } catch (RuntimeException e) {
@@ -351,7 +352,8 @@ public final class BotManager {
     public void checkCommand(String text) {
         if (!text.startsWith("/")) return;
         String label = text.substring(1).split("\\s+", 2)[0];
-        Command command = Bukkit.getCommandMap().getCommand(label.toLowerCase(java.util.Locale.ROOT));
+        Command command = await(manager.schedulers().globalGet(
+                () -> Bukkit.getCommandMap().getCommand(label.toLowerCase(java.util.Locale.ROOT))), 10);
         List<String> aliases = new ArrayList<>();
         if (command != null) {
             aliases.add(command.getName());
