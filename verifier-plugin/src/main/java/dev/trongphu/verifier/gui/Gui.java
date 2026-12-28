@@ -67,7 +67,7 @@ public final class Gui implements Listener {
     private final TestRunner tests;
     private final Map<UUID, String> compareFirst = new ConcurrentHashMap<>();
 
-    public Gui(PluginVerifierPlugin plugin, SessionManager manager, ScenarioRunner scenarios, TestRunner tests) {
+    public Gui(AetherisVerifierPlugin plugin, SessionManager manager, ScenarioRunner scenarios, TestRunner tests) {
         this.plugin = plugin;
         this.manager = manager;
         this.scenarios = scenarios;
