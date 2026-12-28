@@ -289,7 +289,9 @@ class V3Test {
             assertEquals("FAIL", json.getAsJsonObject("conclusion").get("verdict").getAsString());
             var xml = javax.xml.parsers.DocumentBuilderFactory.newInstance().newDocumentBuilder()
                     .parse(files.get(2).toFile());
-            assertEquals("2", xml.getDocumentElement().getAttribute("failures"));
+            assertEquals("1", xml.getDocumentElement().getAttribute("failures"),
+                    "undersampled accuracy must be skipped, while the confirmed probe failure remains a failure");
+            assertEquals("1", xml.getDocumentElement().getAttribute("skipped"));
         }
     }
 
