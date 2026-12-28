@@ -10,12 +10,9 @@ permissions:
 
 jobs:
   build:
+    name: Build single compatible JAR (Paper API 1.21.4 baseline)
     runs-on: ubuntu-latest
     timeout-minutes: 30
-    strategy:
-      fail-fast: false
-      matrix:
-        paper-api: [1.21.4-R0.1-SNAPSHOT, 1.21.11-R0.1-SNAPSHOT]
     steps:
       - uses: actions/checkout@v7
 
@@ -38,13 +35,16 @@ jobs:
       - name: Build plugin
         run: |
           chmod +x gradlew
-          ./gradlew build --no-daemon --stacktrace -PpaperVersion=${{ matrix.paper-api }}
+          ./gradlew clean build --no-daemon --stacktrace
+          test -f verifier-plugin/build/libs/AetherisVerifier-3.1.0.jar
+          JAR_COUNT=$(find verifier-plugin/build/libs -maxdepth 1 -type f -name 'AetherisVerifier-*.jar' | wc -l)
+          test "$JAR_COUNT" -eq 1
 
-      - name: Upload JAR
+      - name: Upload single JAR
         uses: actions/upload-artifact@v7
         with:
-          name: AetherisVerifier-${{ matrix.paper-api }}
-          path: verifier-plugin/build/libs/AetherisVerifier-*.jar
+          name: AetherisVerifier-3.1.0
+          path: verifier-plugin/build/libs/AetherisVerifier-3.1.0.jar
           if-no-files-found: error
 
       - name: Upload test report

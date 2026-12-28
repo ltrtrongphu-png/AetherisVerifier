@@ -1,12 +1,12 @@
 # AetherisVerifier 3.1.0 (tác giả: trongphu)
 
-Mục tiêu hỗ trợ Paper / Purpur / Folia 1.21.x, Java 21. CI biên dịch theo Paper API 1.21.4 và 1.21.11.
+Mục tiêu hỗ trợ Paper / Purpur / Folia 1.21.4 đến 1.21.11 bằng **một JAR duy nhất**, Java 21. Plugin được biên dịch với Paper API 1.21.4 (mốc thấp nhất trong dải hỗ trợ) để tránh phụ thuộc API chỉ xuất hiện ở phiên bản mới hơn.
 
 Trả lời: plugin có làm chậm hoặc lỗi không, bản mới tốt hơn hay tệ hơn, AntiCheat bắt đúng và bắt nhầm bao nhiêu,
 và plugin có chạy đúng khi bot thao tác không.
 
 ## Trạng thái kiểm thử (đọc trước)
-- **CI tự động:** `./gradlew build` và test JUnit; build matrix theo Paper API 1.21.4 và 1.21.11. Node.js 22 chạy `npm test`.
+- **CI tự động:** Node.js 22 chạy `npm ci` + `npm test`; Java 21 chạy `./gradlew clean build` một lần với Paper API 1.21.4. CI xác nhận chỉ tạo đúng một JAR.
   Đây là kiểm tra compile/unit test, **không phải** khởi động server thật.
 - **Session test:** có test dùng server giả. Kết quả này không chứng minh loader, scheduler, packet hook hay GUI hoạt động trên Paper/Folia.
 - **Đã có kiểm thử bot giao thức trước đó:** 10 → 50 → 100 bot vào server flying-squid **1.21.4** trên localhost;
@@ -21,8 +21,9 @@ và plugin có chạy đúng khi bot thao tác không.
 - Để giữ tương thích, lệnh vẫn là `/verify`, permission vẫn có tiền tố `pluginverifier.*`, và API Java vẫn dùng package `dev.trongphu.verifier`.
 
 ## Build
-    ./gradlew build        # Windows: gradlew.bat build
-JAR: `verifier-plugin/build/libs/AetherisVerifier-3.1.0.jar`.
+    ./gradlew clean build        # Windows: gradlew.bat clean build
+JAR duy nhất: `verifier-plugin/build/libs/AetherisVerifier-3.1.0.jar`.
+JAR này được build trên API 1.21.4 và là bản dùng chung cho Paper/Purpur/Folia 1.21.4–1.21.11; không cần chọn JAR theo từng bản Minecraft.
 
 ## Lệnh
 | Lệnh | Quyền (`pluginverifier.`) |
@@ -87,7 +88,7 @@ Quyền tạm luôn được thu hồi khi suite kết thúc.
 - Finding mới có bản dịch tiếng Việt và tiếng Anh.
 - GUI stress báo số thao tác đã thử/thành công/lỗi/bỏ qua; không chạy đủ bảy thao tác thì không PASS.
 - Protection chỉ PASS khi block không đổi **và** listener của plugin đích thực sự huỷ event tương ứng; không thay đổi block đơn thuần không còn được coi là bằng chứng.
-- CI build matrix Paper API 1.21.4 và 1.21.11; test Node 22.
+- CI chạy Node.js 22 và build Java 21 **một lần** bằng Paper API 1.21.4, xác nhận tạo duy nhất `AetherisVerifier-3.1.0.jar` dùng chung cho 1.21.4–1.21.11.
 
 ## Mới trong 3.0
 | Lệnh | Việc làm |
