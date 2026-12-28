@@ -1,5 +1,6 @@
 ## 3.1.0
 - Kết luận bảo thủ: finding `INSUFFICIENT`, phiên chưa hoàn tất, thiếu packet capture, mẫu dưới ngưỡng và dữ liệu rớt không được xem là PASS.
+- Chỉ có listener timing mà không có probe chức năng/lượt nhãn hoàn chỉnh không được kết luận PASS; FPR/recall gates chuyển sang `INSUFFICIENT` khi thiếu mẫu, không suy ra FAIL từ mẫu nhỏ.
 - Ngưỡng mẫu áp dụng riêng cho từng loại cheat và nhóm legit.
 - Chỉ attribution `causal` và `reported` được tính vào latency/đáp ứng đã xác minh; `inferred` và log-only không được tính.
 - Bot rời trong lượt gắn nhãn làm lượt đó bị loại và tạo finding `INSUFFICIENT`.
