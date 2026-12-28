@@ -100,6 +100,22 @@ class CoreTest {
     }
 
     @Test
+    void listenerMetricsWithoutFunctionalEvidenceCannotPass(@TempDir Path dir) throws Exception {
+        try (Repository repository = new Repository(dir.resolve("metrics-only.db"))) {
+            repository.createSession("s1", "Demo", 1);
+            repository.setStatus("s1", "completed");
+            var files = new ReportExporter(repository, new Evaluator(Map.of(), 1000, 3000, 1),
+                    dir.resolve("reports")).export("s1", Set.of("json"),
+                    "[{\"listener\":\"DemoListener\",\"event\":\"PlayerMoveEvent\",\"calls\":100,\"p99Nanos\":1000}]",
+                    List.of());
+            var json = com.google.gson.JsonParser.parseString(Files.readString(files.getFirst())).getAsJsonObject();
+            assertEquals("INSUFFICIENT", json.getAsJsonObject("conclusion").get("verdict").getAsString());
+            assertTrue(json.getAsJsonObject("conclusion").getAsJsonArray("reasons").toString()
+                    .contains("Chỉ có số liệu thời gian listener"));
+        }
+    }
+
+    @Test
     void ringBufferKeepsEveryItemFromManyProducers() throws InterruptedException {
         RingBuffer<Integer> ring = new RingBuffer<>(64);
         int producers = 4, each = 5_000;
