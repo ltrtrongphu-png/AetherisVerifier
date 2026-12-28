@@ -19,6 +19,7 @@
 12. `autotest <plugin mẫu cài sẵn lỗi> fuzz` phải FAIL; chạy lại cùng seed cho cùng danh sách bước.
 13. `autotest <AntiCheat> anticheat`; thử `stop-below-tps: 19.9` để thấy tự dừng.
 14. `suite run`, `record start/stop`, `bots.schedule`, `bots.on-jar-change`.
+14a. Chạy AntiCheat một lượt không loss, sau đó `bot net <nhóm> 200 20 2 --reorder` và chạy lại: lượt bị rớt/đảo thứ tự packet phải có finding `INSUFFICIENT` và không tăng confusion-matrix sample.
 15. Kill server khi bot đang chạy: tiến trình node tự thoát; lần bật sau world test cũ bị xoá.
 
 ## Đo chi phí
