@@ -1,4 +1,4 @@
-# PluginVerifier 3.1.0 (tác giả: trongphu)
+# AetherisVerifier 3.1.0 (tác giả: trongphu)
 
 Mục tiêu hỗ trợ Paper / Purpur / Folia 1.21.x, Java 21. CI biên dịch theo Paper API 1.21.4 và 1.21.11.
 
@@ -14,9 +14,15 @@ và plugin có chạy đúng khi bot thao tác không.
 - **CHƯA xác minh trên server thật:** Paper 1.21.4, Paper 1.21.11, Folia hoặc Purpur; các mục A–L trong `TESTING.md` vẫn cần chạy trên server cô lập.
   Không coi API compile hoặc test giả là PASS runtime.
 
+## Đổi tên từ PluginVerifier
+- Tên Paper plugin và JAR mới: `AetherisVerifier` / `AetherisVerifier-3.1.0.jar`.
+- Lần khởi động đầu, thư mục `plugins/PluginVerifier` được chuyển sang `plugins/AetherisVerifier`; database, config, recordings và thư mục bot được giữ nguyên.
+- Nếu cả hai thư mục đều có dữ liệu, plugin sẽ dừng để tránh ghi đè hoặc chọn nhầm database. Hãy dừng server và hợp nhất thủ công trước khi bật lại.
+- Để giữ tương thích, lệnh vẫn là `/verify`, permission vẫn có tiền tố `pluginverifier.*`, và API Java vẫn dùng package `dev.trongphu.verifier`.
+
 ## Build
     ./gradlew build        # Windows: gradlew.bat build
-JAR: `verifier-plugin/build/libs/PluginVerifier-3.1.0.jar`.
+JAR: `verifier-plugin/build/libs/AetherisVerifier-3.1.0.jar`.
 
 ## Lệnh
 | Lệnh | Quyền (`pluginverifier.`) |
@@ -46,7 +52,7 @@ Sau lần đầu AntiCheat gọi `action(...)`, phiên đó không còn đoán s
 
 ## Người chơi ảo
 Cần đủ: `bots.enabled: true`, `bots.test-server: true`, `server-ip=127.0.0.1`, `online-mode=false`, Node.js 22+.
-Lần đầu chạy lệnh bot, plugin giải nén vào `plugins/PluginVerifier/bots/` rồi báo thiếu Mineflayer: chạy `npm ci`
+Lần đầu chạy lệnh bot, plugin giải nén vào `plugins/AetherisVerifier/bots/` rồi báo thiếu Mineflayer: chạy `npm ci`
 trong thư mục đó (khoá `mineflayer` 4.39.0). Folia: tạo sẵn world test, ghi vào `bots.folia-world` (world này không bị xoá).
 
 Mức autotest: `smoke`, `functional`, `fuzz`, `stress`, `soak`, `anticheat`, `all` (`all` không gồm `anticheat`).
