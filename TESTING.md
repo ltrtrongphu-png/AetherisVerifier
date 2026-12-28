@@ -20,7 +20,7 @@
 
 ## Bot
 10. Để `server-ip` trống: lệnh bot phải bị từ chối.
-11. `npm ci` trong `plugins/PluginVerifier/bots`, `bot spawn 1`, `bot do`, `bot stop all`: không còn tiến trình
+11. `npm ci` trong `plugins/AetherisVerifier/bots`, `bot spawn 1`, `bot do`, `bot stop all`: không còn tiến trình
     `node`, không còn thư mục `verifier_test_*` (Paper).
 12. `autotest <plugin mẫu cài sẵn lỗi> fuzz` phải FAIL; chạy lại cùng seed cho cùng danh sách bước.
 13. `autotest <AntiCheat> anticheat`; thử `stop-below-tps: 19.9` để thấy tự dừng.
