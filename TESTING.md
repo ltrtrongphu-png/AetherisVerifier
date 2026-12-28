@@ -31,6 +31,7 @@
 - Đây **không** phải server runtime test. Kể cả khi CI xanh, A–L bên dưới vẫn chưa được xác nhận trên Paper/Folia thật.
 - Session test dùng server giả; không ghi chúng thành bằng chứng khởi động plugin thật.
 - Code path đã được rà để truy cập world/command map qua global scheduler, block qua region scheduler và player qua entity scheduler; vẫn cần chạy Folia thật để xác minh runtime.
+- Probe protection chỉ PASS khi block không đổi và listener của plugin đích đã huỷ event (break/place/bucket/explosion); không có event xác nhận thì `INSUFFICIENT`, không PASS.
 - JUnit/XML và logic gate có unit test, nhưng lệnh `/verify bench` vẫn cần dữ liệu từ phiên server thật.
 
 ### Điều kiện an toàn trước khi chạy server
