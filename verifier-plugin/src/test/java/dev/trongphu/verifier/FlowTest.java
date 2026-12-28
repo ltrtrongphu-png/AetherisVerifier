@@ -110,7 +110,7 @@ class FlowTest {
         } catch (Throwable unavailable) {
             org.junit.jupiter.api.Assumptions.abort("Không dựng được server giả: " + unavailable);
         }
-        Plugin self = plugin("PluginVerifier", dir);
+        Plugin self = plugin("AetherisVerifier", dir);
         Plugin target = plugin("MyAntiCheat", dir);
         Plugin stranger = plugin("Other", dir);
         var config = YamlConfiguration.loadConfiguration(new InputStreamReader(
