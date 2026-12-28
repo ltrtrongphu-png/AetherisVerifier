@@ -63,8 +63,10 @@ public final class Session {
         if (location != null) {
             String key = cancellationKey(event, location);
             // A busy server can produce unbounded distinct block coordinates; overflow only loses proof (INSUFFICIENT).
-            if (cancelledEventLocations.containsKey(key) || cancelledEventLocations.size() < 512) {
-                cancelledEventLocations.computeIfAbsent(key, k -> new LongAdder()).increment();
+            synchronized (cancelledEventLocations) {
+                if (cancelledEventLocations.containsKey(key) || cancelledEventLocations.size() < 512) {
+                    cancelledEventLocations.computeIfAbsent(key, k -> new LongAdder()).increment();
+                }
             }
         }
     }
