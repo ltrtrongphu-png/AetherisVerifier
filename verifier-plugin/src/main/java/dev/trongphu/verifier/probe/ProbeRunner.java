@@ -121,11 +121,8 @@ public final class ProbeRunner {
     private void gui(Session session, List<BotManager.Bot> team) {
         List<String> commands = settings().guiCommands();
         if (commands.isEmpty()) {
-            commands = commandsOf(session.target()).stream().map(Command::getName)
-                    .filter(n -> Pattern.compile("menu|gui|shop|open").matcher(n).find()).map(n -> "/" + n).toList();
-        }
-        if (commands.isEmpty()) {
-            report(session, "gui", "INSUFFICIENT", "Không biết lệnh mở GUI", "Khai probes.gui.open-commands");
+            report(session, "gui", "INSUFFICIENT", "Chưa khai báo probes.gui.open-commands",
+                    "Không tự đoán lệnh GUI từ tên command; cần khai báo lệnh mở menu đã xác minh.");
             return;
         }
         BotManager.Bot bot = team.getFirst();
@@ -158,13 +155,18 @@ public final class ProbeRunner {
 
     private void permission(Session session, BotManager.Bot bot) {
         Plugin target = session.target();
+        List<Pattern> denial = settings().denialPatterns().stream().map(Pattern::compile).toList();
+        if (denial.isEmpty()) {
+            report(session, "permission", "INSUFFICIENT", "Chưa khai báo probes.permission.denial-patterns",
+                    "Không thể xác minh phản hồi từ chối quyền nếu không có mẫu nhận diện.");
+            return;
+        }
         List<Command> guarded = commandsOf(target).stream().filter(c -> c.getPermission() != null
                 && !on(bot, () -> c.testPermissionSilent(bot.player))).toList();
         if (guarded.isEmpty()) {
             report(session, "permission", "INSUFFICIENT", "Không có lệnh nào yêu cầu quyền mà bot thiếu", "");
             return;
         }
-        List<Pattern> denial = settings().denialPatterns().stream().map(Pattern::compile).toList();
         Set<String> before = on(bot, () -> Snapshots.permissions(bot.player));
         int tried = 0, answered = 0;
         for (Command command : guarded) {
