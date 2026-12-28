@@ -51,7 +51,7 @@ public final class ReportExporter {
         var accuracy = evaluator.evaluate(repository.trials(sessionId), repository.evidence(sessionId));
         var meta = repository.meta(sessionId);
         var outcome = gates.evaluate(accuracy.overall(), meta.handlerP99Nanos(), meta.baselineMspt(),
-                meta.meanMspt(), s.dropped() == 0 && s.writeErrors() == 0);
+                meta.meanMspt(), s.dropped() == 0 && s.writeErrors() == 0, accuracy.warnings().isEmpty());
         return new Bench(sessionId, outcome, meta.handlerP99Nanos(), meta.baselineMspt(), meta.meanMspt(),
                 Latency.of(repository.reactions(sessionId)), meta);
     }
@@ -118,7 +118,7 @@ public final class ReportExporter {
         var findings = repository.findings(sessionId);
         var meta = repository.meta(sessionId);
         var outcome = gates.evaluate(accuracy.overall(), meta.handlerP99Nanos(), meta.baselineMspt(),
-                meta.meanMspt(), session.dropped() == 0 && session.writeErrors() == 0);
+                meta.meanMspt(), session.dropped() == 0 && session.writeErrors() == 0, accuracy.warnings().isEmpty());
         report.put("profiles", meta.profiles() == null || meta.profiles().isEmpty()
                 ? List.of() : List.of(meta.profiles().split(",")));
         report.put("metrics", meta);
@@ -196,7 +196,8 @@ public final class ReportExporter {
         verdicts.add(Comparator.Verdict.PASS);
         try {
             for (Entry.Finding f : repository.findings(s.id())) {
-                if (f.status().equals("FAIL") || f.status().equals("WARN")) {
+                if (f.status().equals("FAIL") || f.status().equals("WARN")
+                        || f.status().equals("INSUFFICIENT")) {
                     verdicts.add(Comparator.Verdict.valueOf(f.status()));
                     reasons.add(f.probe() + ": " + f.title());
                 }
@@ -219,19 +220,17 @@ public final class ReportExporter {
             verdicts.add(Comparator.Verdict.INSUFFICIENT);
             reasons.add("Chưa đo được lời gọi listener hay mẫu gắn nhãn nào");
         }
-        if (a.trials() > 0) {
-            if (!a.warnings().isEmpty()) {
-                verdicts.add(Comparator.Verdict.INSUFFICIENT);
-                reasons.addAll(a.warnings());
-            }
-            if (a.overall().fp > 0) {
-                verdicts.add(Comparator.Verdict.WARN);
-                reasons.add("Có " + a.overall().fp + " mẫu legit bị flag");
-            }
-            if (a.overall().fn > 0) {
-                verdicts.add(Comparator.Verdict.WARN);
-                reasons.add("Bỏ sót " + a.overall().fn + " mẫu cheat");
-            }
+        if (!a.warnings().isEmpty()) {
+            verdicts.add(Comparator.Verdict.INSUFFICIENT);
+            reasons.addAll(a.warnings());
+        }
+        if (a.overall().fp > 0) {
+            verdicts.add(Comparator.Verdict.WARN);
+            reasons.add("Có " + a.overall().fp + " mẫu legit bị flag");
+        }
+        if (a.overall().fn > 0) {
+            verdicts.add(Comparator.Verdict.WARN);
+            reasons.add("Bỏ sót " + a.overall().fn + " mẫu cheat");
         }
         if (reasons.isEmpty()) reasons.add("Các phần đã đo không phát hiện lỗi");
         Comparator.Verdict verdict = Comparator.overall(verdicts);
