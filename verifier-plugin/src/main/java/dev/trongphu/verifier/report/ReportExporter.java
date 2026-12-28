@@ -197,8 +197,12 @@ public final class ReportExporter {
         List<String> reasons = new ArrayList<>();
         List<Comparator.Verdict> verdicts = new ArrayList<>();
         verdicts.add(Comparator.Verdict.PASS);
+        boolean probeEvidence = false;
         try {
             for (Entry.Finding f : repository.findings(s.id())) {
+                if (f.status().equals("PASS") || f.status().equals("WARN") || f.status().equals("FAIL")) {
+                    probeEvidence = true;
+                }
                 if (f.status().equals("FAIL") || f.status().equals("WARN")
                         || f.status().equals("INSUFFICIENT")) {
                     verdicts.add(Comparator.Verdict.valueOf(f.status()));
@@ -219,9 +223,11 @@ public final class ReportExporter {
                     + ", trạng thái " + s.status() + ")");
         }
         boolean measured = stats != null && JsonParser.parseString(stats).getAsJsonArray().size() > 0;
-        if (!measured && a.trials() == 0 && errorGroups == 0) {
+        if (!probeEvidence && a.trials() == 0) {
             verdicts.add(Comparator.Verdict.INSUFFICIENT);
-            reasons.add("Chưa đo được lời gọi listener hay mẫu gắn nhãn nào");
+            reasons.add(measured
+                    ? "Chỉ có số liệu thời gian listener; chưa có probe chức năng hoặc lượt gắn nhãn hoàn chỉnh"
+                    : "Chưa có probe chức năng hoặc lượt gắn nhãn hoàn chỉnh");
         }
         if (!a.warnings().isEmpty()) {
             verdicts.add(Comparator.Verdict.INSUFFICIENT);
