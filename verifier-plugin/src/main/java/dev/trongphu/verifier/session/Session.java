@@ -32,6 +32,7 @@ public final class Session {
     final ListenerStats handlerTotal = new ListenerStats("*", "*", "*", false);
     final java.util.Set<String> leaks = ConcurrentHashMap.newKeySet();
     final Map<String, LongAdder> cancelledEvents = new ConcurrentHashMap<>();
+    final Map<String, LongAdder> cancelledEventLocations = new ConcurrentHashMap<>();
     /** Capability keys that are switched on; forced by --profile or detected by the scan. */
     volatile List<String> profiles = List.of();
     volatile String forcedProfile;
@@ -57,9 +58,21 @@ public final class Session {
         return p < 0.9 ? snap.p50Nanos() : p < 0.97 ? snap.p95Nanos() : snap.p99Nanos();
     }
     public ErrorCollector errors() { return errors; }
-    void recordCancellation(String event) { cancelledEvents.computeIfAbsent(event, k -> new LongAdder()).increment(); }
+    void recordCancellation(String event, org.bukkit.Location location) {
+        cancelledEvents.computeIfAbsent(event, k -> new LongAdder()).increment();
+        if (location != null) {
+            String key = event + "|" + location.getBlockX() + "," + location.getBlockY() + "," + location.getBlockZ();
+            cancelledEventLocations.computeIfAbsent(key, k -> new LongAdder()).increment();
+        }
+    }
     public long cancelledEvents(String event) {
         LongAdder count = cancelledEvents.get(event);
+        return count == null ? 0 : count.sum();
+    }
+    public long cancelledEvents(String event, org.bukkit.Location location) {
+        if (location == null) return 0;
+        String key = event + "|" + location.getBlockX() + "," + location.getBlockY() + "," + location.getBlockZ();
+        LongAdder count = cancelledEventLocations.get(key);
         return count == null ? 0 : count.sum();
     }
     public String adapters() {
