@@ -4,12 +4,12 @@
 
     dependencies:
       server:
-        PluginVerifier:
+        AetherisVerifier:
           load: BEFORE
           required: false
           join-classpath: true
 
-Gradle: `compileOnly(files("libs/PluginVerifier-3.0.0.jar"))`. Không đóng gói (shade) API vào JAR plugin.
+Gradle: `compileOnly(files("libs/AetherisVerifier-3.1.0.jar"))`. Không đóng gói (shade) API vào JAR plugin.
 
-Sao chép `VerifierBridge.java`, và chỉ tạo nó sau khi kiểm `isPluginEnabled("PluginVerifier")`.
+Sao chép `VerifierBridge.java`, và chỉ tạo nó sau khi kiểm `isPluginEnabled("AetherisVerifier")`.
 Trong lớp chính, không khai báo trường hay tham số nào có kiểu thuộc `dev.trongphu.verifier.api`.
