@@ -291,7 +291,8 @@ class V3Test {
                     .parse(files.get(2).toFile());
             assertEquals("1", xml.getDocumentElement().getAttribute("failures"),
                     "undersampled accuracy must be skipped, while the confirmed probe failure remains a failure");
-            assertEquals("1", xml.getDocumentElement().getAttribute("skipped"));
+            assertEquals("2", xml.getDocumentElement().getAttribute("skipped"),
+                    "undersampled accuracy and a non-completed session are both skipped, not counted as passing");
         }
     }
 
