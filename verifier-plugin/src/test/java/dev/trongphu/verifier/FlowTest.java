@@ -150,7 +150,12 @@ class FlowTest {
             manager.unlabel(player);
             UUID disconnectedBot = UUID.randomUUID();
             manager.startLabel(disconnectedBot, "PV_test", "cheat:fly", "bot:fly", 2);
-            manager.botDisconnected(disconnectedBot, "PV_test", "socket closed");
+            manager.playerDisconnected(disconnectedBot, "PV_test", "PlayerQuitEvent");
+            manager.botDisconnected(disconnectedBot, "PV_test", "socket closed"); // late Mineflayer left event: no duplicate
+            UUID disconnectedHuman = UUID.randomUUID();
+            manager.startLabel(disconnectedHuman, "Human", "cheat:fly", "fly-basic", 3);
+            manager.playerDisconnected(disconnectedHuman, "Human", "PlayerQuitEvent");
+            assertNull(manager.labelOf(disconnectedHuman));
             target.getLogger().log(java.util.logging.Level.SEVERE, "boom", new IllegalStateException("bad"));
             manager.disconnect(console, "myanticheat").get(10, TimeUnit.SECONDS);
             // the SETBACK reported during a cheat window is a reaction with a measured latency
@@ -172,6 +177,10 @@ class FlowTest {
         var evidence = repo.evidence(ids.getFirst());
         assertTrue(repo.findings(ids.getFirst()).stream().anyMatch(f -> f.status().equals("INSUFFICIENT")
                 && f.title().contains("Bot rời")), "bot disconnect must invalidate the run");
+        assertTrue(repo.findings(ids.getFirst()).stream().anyMatch(f -> f.status().equals("INSUFFICIENT")
+                && f.title().contains("Người chơi rời")), "human disconnect must also invalidate the active trial");
+        assertEquals(1, repo.findings(ids.getFirst()).stream().filter(f -> f.title().contains("Bot rời")).count(),
+                "the late socket notification must not duplicate the bot finding");
         assertEquals(1, repo.info(ids.getFirst()).trials(),
                 "a bot disconnected mid-trial must not be recorded as an additional completed sample");
         assertTrue(repo.findings(ids.getFirst()).stream().anyMatch(f -> f.status().equals("INSUFFICIENT")
