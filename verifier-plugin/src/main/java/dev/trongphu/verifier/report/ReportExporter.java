@@ -51,7 +51,8 @@ public final class ReportExporter {
         var accuracy = evaluator.evaluate(repository.trials(sessionId), repository.evidence(sessionId));
         var meta = repository.meta(sessionId);
         var outcome = gates.evaluate(accuracy.overall(), meta.handlerP99Nanos(), meta.baselineMspt(),
-                meta.meanMspt(), s.dropped() == 0 && s.writeErrors() == 0, accuracy.warnings().isEmpty());
+                meta.meanMspt(), "completed".equals(s.status()) && s.dropped() == 0 && s.writeErrors() == 0,
+                accuracy.warnings().isEmpty());
         return new Bench(sessionId, outcome, meta.handlerP99Nanos(), meta.baselineMspt(), meta.meanMspt(),
                 Latency.of(repository.reactions(sessionId)), meta);
     }
@@ -118,7 +119,8 @@ public final class ReportExporter {
         var findings = repository.findings(sessionId);
         var meta = repository.meta(sessionId);
         var outcome = gates.evaluate(accuracy.overall(), meta.handlerP99Nanos(), meta.baselineMspt(),
-                meta.meanMspt(), session.dropped() == 0 && session.writeErrors() == 0, accuracy.warnings().isEmpty());
+                meta.meanMspt(), "completed".equals(session.status()) && session.dropped() == 0 && session.writeErrors() == 0,
+                accuracy.warnings().isEmpty());
         report.put("profiles", meta.profiles() == null || meta.profiles().isEmpty()
                 ? List.of() : List.of(meta.profiles().split(",")));
         report.put("metrics", meta);
@@ -210,7 +212,7 @@ public final class ReportExporter {
             verdicts.add(Comparator.Verdict.FAIL);
             reasons.add(errorGroups + " nhóm exception");
         }
-        if (s.dropped() > 0 || s.writeErrors() > 0 || "interrupted".equals(s.status())) {
+        if (s.dropped() > 0 || s.writeErrors() > 0 || !"completed".equals(s.status())) {
             verdicts.add(Comparator.Verdict.INSUFFICIENT);
             reasons.add("Dữ liệu không đầy đủ (rớt " + s.dropped() + ", lỗi ghi " + s.writeErrors()
                     + ", trạng thái " + s.status() + ")");
