@@ -43,6 +43,49 @@ function makeDelayQueue(send, now = Date.now, setTimer = setTimeout, random = Ma
   };
 }
 
+// Click-stress reports how many operations actually ran; a closed window is not a clean pass.
+async function guiStress(bot, wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms)), timeoutMs = 1500) {
+  const result = { attempted: 0, completed: 0, failed: 0, skipped: 0 };
+  const click = (slot, button, mode) => bot.clickWindow(slot, button, mode);
+  const steps = [
+    () => Promise.all([click(0, 0, 0), click(0, 0, 0)]),
+    () => click(0, 0, 6),
+    () => click(-999, 0, 0),
+    () => click(0, 0, 1),
+    () => click(0, 0, 2),
+    () => click(1, 40, 2),
+    () => {
+      const pending = click(1, 0, 0);
+      if (bot.currentWindow) bot.closeWindow(bot.currentWindow);
+      return pending;
+    }
+  ];
+  for (let i = 0; i < steps.length; i++) {
+    if (!bot.currentWindow) {
+      result.skipped = steps.length - i;
+      break;
+    }
+    result.attempted++;
+    let timer;
+    try {
+      await Promise.race([
+        steps[i](),
+        new Promise((_, reject) => {
+          timer = setTimeout(() => reject(new Error('GUI click timeout')), timeoutMs);
+        })
+      ]);
+      result.completed++;
+    } catch {
+      result.failed++;
+    } finally {
+      if (timer) clearTimeout(timer);
+    }
+    await wait(100);
+  }
+  if (bot.currentWindow) bot.closeWindow(bot.currentWindow);
+  return result;
+}
+
 // RNG có seed (mulberry32) để chạy lại được cùng một chuỗi hành vi.
 function rng(seed) {
   let a = Number(seed) >>> 0;
@@ -132,4 +175,4 @@ const ALIASES = { '1.21': '1.21.1', '1.21.2': '1.21.3', '1.21.7': '1.21.8', '1.2
 const clientVersion = (server) => (Object.hasOwn(ALIASES, server) ? ALIASES[server] : server);
 
 module.exports = { clientVersion, ALIASES, LEGIT, CHEATS, params, makeDelayQueue, clamp01, rng, hashSeed, makeLossy, LOSSY, PRESETS,
-  MAX_PACKETS, packetFor, usesMovementFlags, NOT_REPLAYABLE, encode, decode };
+  MAX_PACKETS, packetFor, usesMovementFlags, NOT_REPLAYABLE, encode, decode, guiStress };
