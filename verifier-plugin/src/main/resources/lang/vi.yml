@@ -113,3 +113,5 @@
 "finding.gui-incomplete.detail": "Đã thử {0}/7 thao tác, bỏ qua {1}."
 "finding.gui-stress.title": "GUI click stress · {0}"
 "finding.gui-stress.detail": "Hoàn tất {0}/7, lỗi {1}, bỏ qua {2}; {3}"
+"finding.protection-unproven.title": "Chưa đủ bằng chứng bảo vệ · {0}"
+"finding.protection-unproven.detail": "Không có block thay đổi và không quan sát thấy plugin đích huỷ {0}; thao tác có thể chưa tới server."
