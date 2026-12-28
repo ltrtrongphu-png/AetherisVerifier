@@ -9,7 +9,7 @@
 ## Nâng cấp
 1. Sao lưu `plugins/AetherisVerifier/`, thay JAR, khởi động. Database tự sao lưu rồi lên `user_version` 3;
    `config.yml` được thêm khoá mới, giá trị cũ giữ nguyên.
-2. Chạy lại `npm ci` trong `plugins/PluginVerifier/bots`.
+2. Chạy lại `npm ci` trong `plugins/AetherisVerifier/bots`.
 
 ## Thêm mới
 | File | Lý do |
