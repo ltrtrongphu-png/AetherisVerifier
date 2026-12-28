@@ -146,6 +146,9 @@ class FlowTest {
             manager.inferAction(player, "kick/ban", "must not be guessed any more");
             Thread.sleep(3100);
             manager.unlabel(player);
+            UUID disconnectedBot = UUID.randomUUID();
+            manager.startLabel(disconnectedBot, "PV_test", "cheat:fly", "bot:fly", 2);
+            manager.botDisconnected(disconnectedBot, "PV_test", "socket closed");
             target.getLogger().log(java.util.logging.Level.SEVERE, "boom", new IllegalStateException("bad"));
             manager.disconnect(console, "myanticheat").get(10, TimeUnit.SECONDS);
             // the SETBACK reported during a cheat window is a reaction with a measured latency
@@ -165,6 +168,8 @@ class FlowTest {
         assertEquals(1, info.trials());
         assertEquals(1, info.errorGroups());
         var evidence = repo.evidence(ids.getFirst());
+        assertTrue(repo.findings(ids.getFirst()).stream().anyMatch(f -> f.status().equals("INSUFFICIENT")
+                && f.title().contains("Bot disconnected")), "bot disconnect must invalidate the run");
         assertEquals("unknown", evidence.getFirst().check());
         assertEquals(-1, evidence.getFirst().vl());
         assertEquals(2000, evidence.getFirst().detail().length());
