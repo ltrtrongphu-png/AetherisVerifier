@@ -10,7 +10,7 @@ import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.suggestion.SuggestionProvider;
 import com.mojang.brigadier.tree.LiteralCommandNode;
 import dev.trongphu.verifier.Lang;
-import dev.trongphu.verifier.PluginVerifierPlugin;
+import dev.trongphu.verifier.AetherisVerifierPlugin;
 import dev.trongphu.verifier.bot.AutoTestPlan;
 import dev.trongphu.verifier.bot.BotManager;
 import dev.trongphu.verifier.bot.Recorder;
@@ -47,7 +47,7 @@ public final class VerifyCommand {
     public static final String DELETE = "pluginverifier.delete";
     public static final String BOT = "pluginverifier.bot";
 
-    private final PluginVerifierPlugin plugin;
+    private final AetherisVerifierPlugin plugin;
     private final SessionManager manager;
     private final ScenarioRunner scenarios;
     private final TestRunner tests;
