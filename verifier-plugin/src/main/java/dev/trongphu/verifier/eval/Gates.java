@@ -18,12 +18,22 @@ public record Gates(double maxFprUpperCi, double minRecall, double maxP99Handler
     /** p99Nanos 0 and MSPT below 0 mean "not measured". */
     public Outcome evaluate(Evaluator.Matrix accuracy, long p99Nanos, double baselineMspt, double meanMspt,
                             boolean complete) {
+        return evaluate(accuracy, p99Nanos, baselineMspt, meanMspt, complete, true);
+    }
+
+    /** Accuracy thresholds require both labelled classes to meet the evaluator's sample minimum. */
+    public Outcome evaluate(Evaluator.Matrix accuracy, long p99Nanos, double baselineMspt, double meanMspt,
+                            boolean complete, boolean accuracySamplesSufficient) {
         List<Check> checks = new ArrayList<>();
         if (maxFprUpperCi >= 0) {
             Stats.Interval ci = accuracy.falsePositiveRateCi;
             add(checks, "max-fpr-upper-ci", maxFprUpperCi, ci == null ? null : ci.high(), false);
         }
         if (minRecall >= 0) add(checks, "min-recall", minRecall, accuracy.recall, true);
+        if ((maxFprUpperCi >= 0 || minRecall >= 0) && !accuracySamplesSufficient) {
+            checks.add(new Check("accuracy-samples", "đủ mẫu cheat và legit", "dưới ngưỡng",
+                    Comparator.Verdict.INSUFFICIENT));
+        }
         if (maxP99HandlerMicros >= 0) {
             add(checks, "max-p99-handler-us", maxP99HandlerMicros, p99Nanos <= 0 ? null : p99Nanos / 1000.0, false);
         }
