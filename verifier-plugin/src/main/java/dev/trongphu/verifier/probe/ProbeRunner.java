@@ -248,6 +248,14 @@ public final class ProbeRunner {
             return null;
         });
         for (String vector : List.of("break", "place", "fluid", "explosion")) {
+            String event = switch (vector) {
+                case "break" -> "BlockBreakEvent";
+                case "place" -> "BlockPlaceEvent";
+                case "fluid" -> "PlayerBucketEmptyEvent";
+                case "explosion" -> "EntityExplodeEvent";
+                default -> throw new IllegalStateException(vector);
+            };
+            long cancellationsBefore = session.cancelledEvents(event);
             Map<String, String> before = blocks(world, lo, hi);
             try {
                 bots.request("boundary", bot.name, 30, "vector", vector, "x", edge.getBlockX(), "y", edge.getBlockY(),
@@ -259,9 +267,17 @@ public final class ProbeRunner {
             BotManager.sleep(vector.equals("explosion") ? 6000 : 2500);
             Map<String, String> after = blocks(world, lo, hi);
             List<String> changed = changes(before, after);
-            report(session, "protection", changed.isEmpty() ? "PASS" : "FAIL", "Vượt biên từ ngoài vào: " + vector,
-                    changed.isEmpty() ? "không block nào đổi" : changed.size() + " block đổi: "
-                            + changed.stream().limit(5).collect(Collectors.joining("; ")));
+            boolean targetCancelled = session.cancelledEvents(event) > cancellationsBefore;
+            if (!changed.isEmpty()) {
+                report(session, "protection", "FAIL", "Vượt biên từ ngoài vào: " + vector,
+                        changed.size() + " block đổi: " + changed.stream().limit(5).collect(Collectors.joining("; ")));
+            } else if (targetCancelled) {
+                report(session, "protection", "PASS", "Vượt biên từ ngoài vào: " + vector,
+                        "Plugin đích đã huỷ " + event + "; không block nào đổi.");
+            } else {
+                report(session, "protection", "INSUFFICIENT", Lang.t("finding.protection-unproven.title", vector),
+                        Lang.t("finding.protection-unproven.detail", event));
+            }
         }
     }
 
