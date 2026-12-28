@@ -1,6 +1,6 @@
 {
   "name": "verifier-bots",
-  "version": "3.0.0",
+  "version": "3.1.0",
   "private": true,
   "description": "Bot giao thức cho PluginVerifier. Chỉ kết nối tới 127.0.0.1.",
   "engines": { "node": ">=22" },

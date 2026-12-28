@@ -1,6 +1,6 @@
 # Kiểm thử thủ công (làm trên bản sao server test)
 
-## Paper 1.21.11 và Folia (làm cả hai)
+## Paper 1.21.4, Paper 1.21.11 và Folia (chạy riêng từng môi trường)
 1. Sao lưu `plugins/PluginVerifier/`. Khởi động với database 1.0.0: console không lỗi, có file `v1-backup`,
    `config.yml` có khoá mới và giá trị cũ giữ nguyên.
 2. `connect` một plugin, dùng tính năng của nó (phải chạy như cũ), `status`, `disconnect`, kết nối lại.
@@ -24,9 +24,21 @@
 ## Đo chi phí
 16. `/spark profiler` trước và sau `connect`.
 
-## 3.0: ma trận kiểm chứng trên server thật (chưa chạy, cần bạn làm)
+## 3.1.0: ma trận kiểm chứng trên server thật (chưa chạy, cần chạy riêng từng môi trường)
+### CI hiện tự động hoá được gì
+- Node.js 22: `npm ci` + `npm test` (preset/schema packet và logic bot thuần).
+- Java 21: `./gradlew build` theo ma trận Paper API 1.21.4 và 1.21.11, bao gồm JUnit.
+- Đây **không** phải server runtime test. Kể cả khi CI xanh, A–L bên dưới vẫn chưa được xác nhận trên Paper/Folia thật.
+- Session test dùng server giả; không ghi chúng thành bằng chứng khởi động plugin thật.
+- JUnit/XML và logic gate có unit test, nhưng lệnh `/verify bench` vẫn cần dữ liệu từ phiên server thật.
+
+### Điều kiện an toàn trước khi chạy server
+- Chỉ dùng bản sao server mới, bind test server vào `127.0.0.1`, `online-mode=false`.
+- Server JAR và thao tác chấp nhận EULA do người vận hành tự cung cấp/thực hiện. Không tự tải JAR hoặc tự chấp nhận EULA.
+- Không đưa bot/OP test lên server thật; giữ nguyên blocklist và giới hạn loopback.
+
 Dùng `test-server-presets/` (CHỈ server test cô lập), `bots.max-bots: 100`, cài PacketEvents.
-Làm trên Paper 1.21.11, rồi 1.21.1 và Folia.
+Làm trên Paper 1.21.4, Paper 1.21.11 và Folia. Purpur là môi trường bổ sung, chưa được xác minh.
 
 | # | Thao tác | PASS khi |
 |---|---|---|

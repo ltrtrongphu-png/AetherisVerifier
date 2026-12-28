@@ -1,23 +1,22 @@
-# PluginVerifier 3.0.0 (tác giả: trongphu)
+# PluginVerifier 3.1.0 (tác giả: trongphu)
 
-Kiểm chứng plugin khác trên Paper / Purpur / Folia 1.21.x, Java 21. Biên dịch theo Paper API 1.21.11.
+Mục tiêu hỗ trợ Paper / Purpur / Folia 1.21.x, Java 21. CI biên dịch theo Paper API 1.21.4 và 1.21.11.
 
 Trả lời: plugin có làm chậm hoặc lỗi không, bản mới tốt hơn hay tệ hơn, AntiCheat bắt đúng và bắt nhầm bao nhiêu,
 và plugin có chạy đúng khi bot thao tác không.
 
 ## Trạng thái kiểm thử (đọc trước)
-- **Đã kiểm trong môi trường build:** biên dịch bằng `javac` với Paper API 1.21.11 dựng từ mã nguồn (không qua
-  Gradle); 46 test JUnit (session chạy trên **server giả**); 16 test Node, gồm mã hoá/giải mã mọi preset packet
-  bằng schema của 1.21.1, 1.21.3, 1.21.4, 1.21.5, 1.21.6, 1.21.8, 1.21.9, 1.21.11.
-- **Đã chạy bot thật:** 10 → 50 → 100 bot vào server giao thức flying-squid **1.21.4** (không phải Paper) trên
-  localhost; gửi preset packet, burst đồng thời, ghi và phát lại 132/132 gói; không bot nào rớt.
-- **CHƯA chạy trên Paper, Purpur hay Folia thật:** lệnh Brigadier, các probe (economy, gui, permission,
-  protection, combat), packet hook PacketEvents, cấp OP, MSPT, GUI, boss bar. **Chưa chạy `./gradlew build`.**
-  Hãy làm theo `TESTING.md` trước khi tin kết quả.
+- **CI tự động:** `./gradlew build` và test JUnit; build matrix theo Paper API 1.21.4 và 1.21.11. Node.js 22 chạy `npm test`.
+  Đây là kiểm tra compile/unit test, **không phải** khởi động server thật.
+- **Session test:** có test dùng server giả. Kết quả này không chứng minh loader, scheduler, packet hook hay GUI hoạt động trên Paper/Folia.
+- **Đã có kiểm thử bot giao thức trước đó:** 10 → 50 → 100 bot vào server flying-squid **1.21.4** trên localhost;
+  đây không phải Paper và không chứng minh plugin runtime.
+- **CHƯA xác minh trên server thật:** Paper 1.21.4, Paper 1.21.11, Folia hoặc Purpur; các mục A–L trong `TESTING.md` vẫn cần chạy trên server cô lập.
+  Không coi API compile hoặc test giả là PASS runtime.
 
 ## Build
     ./gradlew build        # Windows: gradlew.bat build
-JAR: `verifier-plugin/build/libs/PluginVerifier-3.0.0.jar`.
+JAR: `verifier-plugin/build/libs/PluginVerifier-3.1.0.jar`.
 
 ## Lệnh
 | Lệnh | Quyền (`pluginverifier.`) |
@@ -72,6 +71,13 @@ Ví dụ suite (`suites/shop-test.yml`):
 
 Quyền tạm luôn được thu hồi khi suite kết thúc.
 
+## Mới trong 3.1.0 — độ tin cậy báo cáo
+- Probe `INSUFFICIENT` được đưa vào kết luận; phiên chưa hoàn tất, thiếu packet capture, thiếu mẫu theo từng loại cheat hoặc dữ liệu rớt không được PASS.
+- Chỉ `causal` và `reported` được tính vào latency xác minh; `inferred` và log-only vẫn lưu để xem xét nhưng không chứng minh phản ứng.
+- Bot rời giữa lượt gắn nhãn làm lượt đó bị loại và tạo finding `INSUFFICIENT`.
+- GUI stress báo số thao tác đã thử/thành công/lỗi/bỏ qua; không chạy đủ bảy thao tác thì không PASS.
+- CI build matrix Paper API 1.21.4 và 1.21.11; test Node 22.
+
 ## Mới trong 3.0
 | Lệnh | Việc làm |
 |---|---|
@@ -92,7 +98,7 @@ Ví dụ nhanh:
     /verify bot spawn 20 auto --group shop
     /verify export <phiên> all
 
-Probe economy và protection **cần khai báo** (`probes.*` trong config); thiếu thì kết quả là KHÔNG ĐỦ DỮ LIỆU.
+Probe economy, GUI, permission và protection **cần khai báo** (`probes.*` trong config); thiếu thì kết quả là KHÔNG ĐỦ DỮ LIỆU.
 Tài liệu: `docs/ARCHITECTURE.md`, `docs/MIGRATION.md`, `TESTING.md`.
 
 ## Chưa làm / không làm được
@@ -109,6 +115,7 @@ Tài liệu: `docs/ARCHITECTURE.md`, `docs/MIGRATION.md`, `TESTING.md`.
 - Probe protection chỉ thử 4 đường: phá, đặt, đổ nước, TNT. Chưa thử piston, projectile, xe, armor stand, end crystal.
 - Probe permission đoán "bị từ chối" bằng regex trên tin trả về: WARN cần người xem lại.
 - Chưa có probe riêng cho knockback so với vanilla hay đua nhiều mục tiêu; combat chỉ đo hit, huỷ, khung bất tử, vận tốc.
+- Nếu PacketEvents không được hook, báo cáo ghi finding `INSUFFICIENT` cho packet capture; không giả định đã quan sát đủ packet.
 - Folia không có MSPT toàn server: gate `max-mspt-delta` sẽ là KHÔNG ĐỦ DỮ LIỆU.
 - Quét tĩnh chỉ là dấu hiệu cần xem lại. Bot mô phỏng không chứng minh AntiCheat bắt được mọi cheat client.
 - Bot chỉ kết nối `127.0.0.1` với `online-mode=false`. Không dùng `/reload`.

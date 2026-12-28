@@ -1,3 +1,12 @@
+## 3.1.0
+- Kết luận bảo thủ: finding `INSUFFICIENT`, phiên chưa hoàn tất, thiếu packet capture, mẫu dưới ngưỡng và dữ liệu rớt không được xem là PASS.
+- Ngưỡng mẫu áp dụng riêng cho từng loại cheat và nhóm legit.
+- Chỉ attribution `causal` và `reported` được tính vào latency/đáp ứng đã xác minh; `inferred` và log-only không được tính.
+- Bot rời trong lượt gắn nhãn làm lượt đó bị loại và tạo finding `INSUFFICIENT`.
+- GUI stress trả số thao tác đã thử, hoàn tất, lỗi và bỏ qua; thiếu thao tác không được PASS.
+- CI kiểm tra Node.js 22 và build Java 21 theo Paper API 1.21.4 / 1.21.11.
+- Không đổi database `user_version` hoặc JSON `schemaVersion`; VerifierApi v1 và V3 giữ nguyên.
+
 # Changelog
 
 ## 3.0.0
