@@ -75,7 +75,8 @@ class V3Test {
                     "finding.packet-hook-disabled.detail", "finding.gui-not-configured.title",
                     "finding.gui-not-configured.detail", "finding.permission-patterns-missing.title",
                     "finding.permission-patterns-missing.detail", "finding.gui-incomplete.title",
-                    "finding.gui-incomplete.detail", "finding.gui-stress.title", "finding.gui-stress.detail")) {
+                    "finding.gui-incomplete.detail", "finding.gui-stress.title", "finding.gui-stress.detail",
+                    "finding.protection-unproven.title", "finding.protection-unproven.detail")) {
                 assertNotEquals(key, Lang.t(key), language + " missing " + key);
             }
         }
