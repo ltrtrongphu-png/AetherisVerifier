@@ -420,6 +420,20 @@ public final class SessionManager {
 
     public Label labelOf(UUID player) { return labels.get(player); }
 
+    /**
+     * A bot leaving while a labelled trial is open invalidates that trial. It must not silently
+     * disappear from the denominator and make the remaining measurements look complete.
+     */
+    public void botDisconnected(UUID player, String name, String reason) {
+        Label active = labels.get(player);
+        if (active != null) {
+            String detail = name + " disconnected during " + active.label() + " trial: " + cut(reason);
+            sessions.values().forEach(session -> finding(session, "bot", "INSUFFICIENT",
+                    "Bot disconnected during labelled trial", detail));
+        }
+        discardLabel(player);
+    }
+
     /** label == null closes the current window. */
     public void label(Player player, String label) {
         startLabel(player.getUniqueId(), player.getName(), label, "", 0);
