@@ -54,7 +54,7 @@ public final class VerifyCommand {
     private final Recorder recorder;
     private final Gui gui;
 
-    public VerifyCommand(PluginVerifierPlugin plugin, SessionManager manager, ScenarioRunner scenarios,
+    public VerifyCommand(AetherisVerifierPlugin plugin, SessionManager manager, ScenarioRunner scenarios,
                          TestRunner tests, Recorder recorder, Gui gui) {
         this.plugin = plugin;
         this.manager = manager;
