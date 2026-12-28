@@ -6,6 +6,7 @@
 - Server-global/world/command-map access in bot/probe paths is routed through the global scheduler; block reads remain region-scheduled and player operations entity-scheduled.
 - New reliability findings are localized in Vietnamese and English.
 - GUI stress trả số thao tác đã thử, hoàn tất, lỗi và bỏ qua; thiếu thao tác không được PASS.
+- Protection chỉ PASS khi không có thay đổi block và listener của plugin đích được quan sát huỷ đúng event; nếu không chứng minh được thao tác đã tới plugin thì trả `INSUFFICIENT`.
 - CI kiểm tra Node.js 22 và build Java 21 theo Paper API 1.21.4 / 1.21.11.
 - Không đổi database `user_version` hoặc JSON `schemaVersion`; VerifierApi v1 và V3 giữ nguyên.
 
